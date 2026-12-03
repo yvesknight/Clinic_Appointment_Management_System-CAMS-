@@ -92,3 +92,5 @@ Y:\YVES\Yves docs\AAUCA DOCS\Dotnet\Final\ClinicAppointmentSystem\bin\Debug\net1
 Y:\YVES\Yves docs\AAUCA DOCS\Dotnet\Final\ClinicAppointmentSystem\bin\Debug\net10.0\runtimes\win-arm64\native\Microsoft.Data.SqlClient.SNI.dll
 Y:\YVES\Yves docs\AAUCA DOCS\Dotnet\Final\ClinicAppointmentSystem\bin\Debug\net10.0\runtimes\win-x64\native\Microsoft.Data.SqlClient.SNI.dll
 Y:\YVES\Yves docs\AAUCA DOCS\Dotnet\Final\ClinicAppointmentSystem\bin\Debug\net10.0\runtimes\win-x86\native\Microsoft.Data.SqlClient.SNI.dll
+Y:\YVES\Yves docs\AAUCA DOCS\Dotnet\Final\ClinicAppointmentSystem\obj\Debug\net10.0\ClinicAppointmentSystem.sourcelink.json
+Y:\YVES\Yves docs\AAUCA DOCS\Dotnet\Final\ClinicAppointmentSystem\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
