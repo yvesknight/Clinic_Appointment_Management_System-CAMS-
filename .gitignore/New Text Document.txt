@@ -1,0 +1,46 @@
+# ===== .NET / Visual Studio =====
+.vs/
+**/.vs/
+bin/
+**/bin/
+obj/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.vsidx
+
+# ===== Build / publish =====
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.dgspec.json
+
+# ===== NuGet =====
+*.nupkg
+packages/
+
+# ===== Node / frontend =====
+node_modules/
+**/node_modules/
+dist/
+.vite/
+
+# ===== Environment / secrets =====
+.env
+.env.*
+!.env.example
+appsettings.Production.json
+**/browser-tools-key.private.json
+**/browser-tools-key.public.json
+
+# ===== OS junk =====
+Thumbs.db
+.DS_Store
