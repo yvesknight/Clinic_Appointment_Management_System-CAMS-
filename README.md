@@ -301,4 +301,46 @@ Final/
 
 ---
 
+# Clinic Appointment Management System - Database ERD
+
+![Database ERD](https://github.com/Paccyfic/Clinic_Appointment_Management_System-CAMS-/blob/Database/ClinicAppointment%20Diagram.png)
+
+## Overview
+MediQueue is a clinic appointment management platform. This relational database schema supports user authentication, patient and doctor profiles, medical specializations, doctor availability, consultation services, appointment lifecycle tracking, and automated notifications/reminders.
+
+---
+
+## Database Schema Breakdown
+
+### 1. User Management & Roles
+* **`Users`**: Stores core authentication and account details (`FullName`, `Email`, `PhoneNumber`, `PasswordHash`, `Role`, `IsActive`, `CreatedAt`) for all system users.
+* **`Patients`**: Extends `Users` (`UserId`) with patient-specific profile records (`PatientId`).
+* **`Doctors`**: Extends `Users` (`UserId`) with medical practitioner details, including `SpecializationId`, `LicenseNumber`, `Qualifications`, `YearsOfExperience`, and biography.
+* **`Specializations`**: Lookup table categorizing medical fields (`Name`, `Description`, `IsActive`, `CreatedAt`).
+
+### 2. Doctor Availability & Services
+* **`DoctorSchedules`**: Defines recurring weekly working hours (`DayOfWeek`, `StartTime`, `EndTime`, `IsActive`) for each doctor (`DoctorId`).
+* **`DoctorUnavailability`**: Tracks specific time-off periods, vacations, or blocked slots (`StartAt`, `EndAt`, `Reason`, `CreatedAt`) for a doctor (`DoctorId`).
+* **`ConsultationServices`**: Catalog of medical services/appointment types (`Name`, `Description`, `DurationMinutes`, `IsActive`, `CreatedAt`).
+
+### 3. Appointments & Audit History
+* **`Appointments`**: The central transactional table linking a `PatientId`, `DoctorId`, and `ConsultationServiceId` with scheduled timestamps (`StartAt`, `EndAt`), `Status`, audit dates (`CreatedAt`, `UpdatedAt`), and concurrency tracking (`RowVersion`).
+* **`AppointmentHistory`**: Audit log recording modifications to appointments (`ChangeType`, `OldStartAt`, `NewStartAt`, `OldEndAt`, `NewEndAt`, `OldStatus`, `NewStatus`, `ChangedAt`) along with who made the change (`ChangedByUserId`).
+
+### 4. Notifications & Reminders
+* **`Notifications`**: In-app user alerts (`Title`, `Message`, `IsRead`, `CreatedAt`) linked to a `UserId` and optionally an `AppointmentId`.
+* **`ReminderDeliveries`**: Tracks automated outbound appointment reminders (`Channel`, `ScheduledAt`, `SentAt`, `Status`, `AttemptCount`) tied to a specific `AppointmentId`.
+
+---
+
+## Key Relationships
+* **One-to-One / Role Extension:** `Users` links to `Patients` and `Doctors` via `UserId`.
+* **One-to-Many:**
+  * One `Specialization` applies to many `Doctors`.
+  * One `Doctor` has many `DoctorSchedules`, `DoctorUnavailability` blocks, and `Appointments`.
+  * One `Patient` can book many `Appointments`.
+  * One `ConsultationService` can be used across many `Appointments`.
+  * One `Appointment` generates multiple `AppointmentHistory` logs, `Notifications`, and `ReminderDeliveries`.
+
+
 **For deployment:** Update the connection string, JWT secret, CORS origins, and ensure HTTPS is enforced. Consider using environment variables for sensitive configuration.
