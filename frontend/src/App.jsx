@@ -10,6 +10,8 @@ import Logout from './pages/auth/Logout'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import ResetPassword from './pages/auth/ResetPassword'
 import SecuritySettings from './pages/auth/SecuritySettings'
+import MfaEnrollment from './pages/auth/MfaEnrollment'
+
 
 // Admin
 import AdminDashboard           from './pages/admin/AdminDashboard'
@@ -64,6 +66,7 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/mfa/verify" element={<MfaVerification />} />
+          <Route path="/mfa/enroll" element={<MfaEnrollment />} />
           <Route path="/logout" element={<Logout />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/security" element={<ProtectedRoute><SecuritySettings /></ProtectedRoute>} />

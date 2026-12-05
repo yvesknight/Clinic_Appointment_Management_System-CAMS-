@@ -48,7 +48,7 @@ namespace ClinicAppointmentSystem.Controllers
         // ── POST /api/auth/login ─────────────────────────────────────────────
         [HttpPost("login")]
         [AllowAnonymous]
-        [EnableRateLimiting("auth")]
+        [EnableRateLimiting("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
         {
             var result = await _authenticationService.LoginAsync(request.Email, request.Password, cancellationToken);
@@ -161,7 +161,7 @@ namespace ClinicAppointmentSystem.Controllers
 
         [HttpPost("forgot-password")]
         [AllowAnonymous]
-        [EnableRateLimiting("auth")]
+        [EnableRateLimiting("password-recovery")]
         public async Task<IActionResult> ForgotPassword(
             [FromBody] PasswordResetRequest request,
             CancellationToken cancellationToken)
@@ -176,7 +176,7 @@ namespace ClinicAppointmentSystem.Controllers
 
         [HttpPost("reset-password")]
         [AllowAnonymous]
-        [EnableRateLimiting("auth")]
+        [EnableRateLimiting("password-recovery")]
         public async Task<IActionResult> ResetPassword(
             [FromBody] PasswordResetConfirmRequest request,
             CancellationToken cancellationToken)
