@@ -2,7 +2,11 @@ using ClinicAppointmentSystem.Data;
 using ClinicAppointmentSystem.DTOs.Auth;
 using ClinicAppointmentSystem.Models;
 using ClinicAppointmentSystem.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using System.Security.Claims;
 
 namespace ClinicAppointmentSystem.Controllers
 {
@@ -16,7 +20,9 @@ namespace ClinicAppointmentSystem.Controllers
         private readonly PatientRepository _patientRepository;
         private readonly DoctorRepository _doctorRepository;
         private readonly NotificationRepository _notificationRepository;
-        private readonly JwtService _jwtService;
+        private readonly AuthenticationService _authenticationService;
+        private readonly MfaService _mfaService;
+        private readonly IEmailSender _emailSender;
         private readonly FileUploadService _fileUploadService;
 
         public AuthController(
@@ -24,49 +30,162 @@ namespace ClinicAppointmentSystem.Controllers
             PatientRepository patientRepository,
             DoctorRepository doctorRepository,
             NotificationRepository notificationRepository,
-            JwtService jwtService,
+            AuthenticationService authenticationService,
+            MfaService mfaService,
+            IEmailSender emailSender,
             FileUploadService fileUploadService)
         {
             _userRepository         = userRepository;
             _patientRepository      = patientRepository;
             _doctorRepository       = doctorRepository;
             _notificationRepository = notificationRepository;
-            _jwtService             = jwtService;
+            _authenticationService  = authenticationService;
+            _mfaService             = mfaService;
+            _emailSender            = emailSender;
             _fileUploadService      = fileUploadService;
         }
 
         // ── POST /api/auth/login ─────────────────────────────────────────────
-        /// <summary>Authenticates a user and returns a JWT access token.</summary>
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequest request)
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
         {
-            var user = _userRepository.GetByEmail(request.Email);
-            if (user == null || !PasswordHasher.VerifyPassword(request.Password, user.PasswordHash))
-                return Unauthorized(new { error = "Invalid email or password." });
+            var result = await _authenticationService.LoginAsync(request.Email, request.Password, cancellationToken);
+            return result is null
+                ? Unauthorized(new { error = "Invalid email or password." })
+                : Ok(result);
+        }
 
-            if (!user.IsActive)
-                return Unauthorized(new { error = "Account is inactive." });
+        [HttpPost("mfa/verify")]
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> VerifyMfa([FromBody] MfaChallengeRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _authenticationService.VerifyMfaLoginAsync(request, cancellationToken);
+            return result is null
+                ? Unauthorized(new { error = "The verification code or challenge is invalid or expired." })
+                : Ok(result);
+        }
 
-            // Doctors must be approved before they can log in
-            if (user.Role == "Doctor")
+        [HttpPost("mfa/setup")]
+        [Authorize]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> BeginMfaSetup(CancellationToken cancellationToken)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
+            if (user is null) return Unauthorized();
+
+            var setup = await _mfaService.BeginEnrollmentAsync(userId, user.Email, cancellationToken);
+            return setup is null
+                ? Conflict(new { error = "Authenticator MFA is already enabled. Disable it before setting it up again." })
+                : Ok(setup);
+        }
+
+        [HttpGet("mfa/status")]
+        [Authorize]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> GetMfaStatus(CancellationToken cancellationToken)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            return Ok(new { enabled = await _mfaService.IsEnabledAsync(userId, cancellationToken) });
+        }
+
+        [HttpPost("mfa/confirm")]
+        [Authorize]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> ConfirmMfaSetup([FromBody] MfaCodeRequest request, CancellationToken cancellationToken)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var recoveryCodes = await _authenticationService.ConfirmMfaEnrollmentAsync(userId, request.Code, cancellationToken);
+            if (recoveryCodes is null)
+                return BadRequest(new { error = "The authenticator code is invalid or enrollment has expired." });
+
+            var refreshedSession = await _authenticationService.CreateRefreshedLoginResponseAsync(userId, cancellationToken);
+            return Ok(new RecoveryCodesResponse
             {
-                var doctor = _doctorRepository.GetByUserId(user.UserId);
-                if (doctor == null || doctor.ApprovalStatus != "Active")
-                    return Unauthorized(new { error = "Your registration is pending approval. Please wait." });
-            }
-
-            _userRepository.SetOnline(user.UserId, true);
-
-            var token = _jwtService.GenerateToken(user.UserId, user.FullName, user.Email, user.Role);
-
-            return Ok(new LoginResponse
-            {
-                AccessToken = token,
-                Role        = user.Role,
-                FullName    = user.FullName,
-                Email       = user.Email,
-                UserId      = user.UserId
+                RecoveryCodes = recoveryCodes,
+                AccessToken = refreshedSession.AccessToken
             });
+        }
+
+        [HttpPost("mfa/disable")]
+        [Authorize]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> DisableMfa([FromBody] MfaDisableRequest request, CancellationToken cancellationToken)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var disabled = await _authenticationService.DisableMfaAsync(
+                userId, request.Password, request.Code, cancellationToken);
+            return disabled
+                ? Ok(new { message = "Authenticator MFA has been disabled. Sign in again to continue." })
+                : BadRequest(new { error = "The password or authenticator code is invalid." });
+        }
+
+        [HttpPost("mfa/recovery-codes/regenerate")]
+        [Authorize]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> RegenerateRecoveryCodes(
+            [FromBody] MfaRecoveryCodeRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var recoveryCodes = await _authenticationService.RegenerateRecoveryCodesAsync(
+                userId, request.Password, request.Code, cancellationToken);
+            if (recoveryCodes is null)
+                return BadRequest(new { error = "The password or authenticator code is invalid." });
+
+            var refreshedSession = await _authenticationService.CreateRefreshedLoginResponseAsync(userId, cancellationToken);
+            return Ok(new RecoveryCodesResponse
+            {
+                RecoveryCodes = recoveryCodes,
+                AccessToken = refreshedSession.AccessToken
+            });
+        }
+
+        [HttpPost("change-password")]
+        [Authorize]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> ChangePassword(
+            [FromBody] ChangePasswordRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var changed = await _authenticationService.ChangePasswordAsync(
+                userId, request.CurrentPassword, request.NewPassword, cancellationToken);
+            return changed
+                ? Ok(new { message = "Password updated. Sign in again to continue." })
+                : BadRequest(new { error = "The current password is invalid or the new password does not meet the requirements." });
+        }
+
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> ForgotPassword(
+            [FromBody] PasswordResetRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!_emailSender.IsConfigured)
+                return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                    new { error = "Password reset email delivery is not configured. Contact the system administrator." });
+
+            await _authenticationService.RequestPasswordResetAsync(request.Email, cancellationToken);
+            return Ok(new { message = "If the address is registered, reset instructions will be sent." });
+        }
+
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> ResetPassword(
+            [FromBody] PasswordResetConfirmRequest request,
+            CancellationToken cancellationToken)
+        {
+            var reset = await _authenticationService.ResetPasswordAsync(
+                request.Token, request.NewPassword, cancellationToken);
+            return reset
+                ? Ok(new { message = "Password reset successfully. You can now sign in." })
+                : BadRequest(new { error = "The reset link is invalid, expired, or has already been used." });
         }
 
         // ── POST /api/auth/register ──────────────────────────────────────────
@@ -75,11 +194,16 @@ namespace ClinicAppointmentSystem.Controllers
         /// Doctor registrations require a profile picture and certificate file (multipart/form-data).
         /// </summary>
         [HttpPost("register")]
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
         [Consumes("multipart/form-data")]
         public IActionResult Register([FromForm] RegisterRequest request)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
+
+            if (!PasswordPolicy.IsValid(request.Password))
+                return BadRequest(new { error = "Password must be at least 12 characters and no more than 72 UTF-8 bytes." });
 
             if (_userRepository.GetByEmail(request.Email) != null)
                 return Conflict(new { error = "An account with this email already exists." });
@@ -115,7 +239,7 @@ namespace ClinicAppointmentSystem.Controllers
             var user = new User
             {
                 FullName     = request.FullName,
-                Email        = request.Email,
+                Email        = request.Email.Trim(),
                 PasswordHash = PasswordHasher.HashPassword(request.Password),
                 Role         = request.Role,
                 IsActive     = true,
@@ -126,6 +250,10 @@ namespace ClinicAppointmentSystem.Controllers
             try
             {
                 newUserId = _userRepository.Create(user);
+            }
+            catch (SqlException exception) when (exception.Number is 2601 or 2627)
+            {
+                return Conflict(new { error = "An account with this email already exists." });
             }
             catch
             {
@@ -169,16 +297,16 @@ namespace ClinicAppointmentSystem.Controllers
         }
 
         // ── POST /api/auth/logout ────────────────────────────────────────────
-        /// <summary>Marks the user as offline. The client must discard the JWT.</summary>
         [HttpPost("logout")]
-        [Microsoft.AspNetCore.Authorization.Authorize]
-        public IActionResult Logout()
+        [Authorize]
+        public async Task<IActionResult> Logout(CancellationToken cancellationToken)
         {
-            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            if (int.TryParse(userIdClaim, out var userId))
-                _userRepository.SetOnline(userId, false);
-
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            await _authenticationService.LogoutAsync(userId, cancellationToken);
             return Ok(new { message = "Logged out successfully." });
         }
+
+        private bool TryGetUserId(out int userId)
+            => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
     }
 }
