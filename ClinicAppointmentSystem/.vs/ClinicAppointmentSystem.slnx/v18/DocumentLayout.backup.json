@@ -3,118 +3,42 @@
   "WorkspaceRootPath": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\controllers\\admincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:controllers\\admincontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\Database\\Migrations\\001_AuthenticationSecurity.sql||{CC5D8DF0-88F4-4BB2-9DBB-B48CEE65C30A}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\Database\\Migrations\\001_AuthenticationSecurity.sql||{CC5D8DF0-88F4-4BB2-9DBB-B48CEE65C30A}|CodeFrame"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\clinicappointmentsystem.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:clinicappointmentsystem.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\loginresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\loginresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\registerrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\registerrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfachallengerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfachallengerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfasetupresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfasetupresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfacoderequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfacoderequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfadisablerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfadisablerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\recoverycodesresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\recoverycodesresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\passwordresetrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\passwordresetrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\passwordresetconfirmrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\passwordresetconfirmrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\changepasswordrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\changepasswordrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\models\\auth\\mfaaccountstate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:models\\auth\\mfaaccountstate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfadisablerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfadisablerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\models\\auth\\mfachallengestate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:models\\auth\\mfachallengestate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfasetupresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfasetupresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\data\\authenticationrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:data\\authenticationrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:models\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\data\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:data\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\registerrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\registerrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\services\\passwordpolicy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:services\\passwordpolicy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\loginresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\loginresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\services\\totpservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:services\\totpservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\clinicappointmentsystem.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:clinicappointmentsystem.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\services\\mfaservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:services\\mfaservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfachallengerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfachallengerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\services\\iemailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:services\\iemailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\services\\smtpemailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:services\\smtpemailsender.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\services\\jwtservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:services\\jwtservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfarecoverycoderequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfarecoverycoderequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\services\\authenticationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:services\\authenticationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\Database\\Migrations\\001_AuthenticationSecurity.sql||{CC5D8DF0-88F4-4BB2-9DBB-B48CEE65C30A}|CodeFrame"
     }
   ],
   "DocumentGroupContainers": [
@@ -124,7 +48,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 30,
+          "SelectedChildIndex": 5,
           "Children": [
             {
               "$type": "Bookmark",
@@ -148,176 +72,18 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 28,
-              "Title": "AuthController.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Controllers\\AuthController.cs",
-              "RelativeDocumentMoniker": "Controllers\\AuthController.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Controllers\\AuthController.cs",
-              "RelativeToolTip": "Controllers\\AuthController.cs",
-              "ViewState": "AgIAACUBAAAAAAAAAIBQwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:56:22.523Z",
+              "DocumentIndex": 0,
+              "Title": "001_AuthenticationSecurity.sql ",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\Database\\Migrations\\001_AuthenticationSecurity.sql",
+              "RelativeDocumentMoniker": "..\\Database\\Migrations\\001_AuthenticationSecurity.sql",
+              "ToolTip": "001_AuthenticationSecurity.sql ",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-12-04T22:52:59.414Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
-              "Title": "AuthenticationService.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\AuthenticationService.cs",
-              "RelativeDocumentMoniker": "Services\\AuthenticationService.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\AuthenticationService.cs",
-              "RelativeToolTip": "Services\\AuthenticationService.cs",
-              "ViewState": "AgIAAH8AAAAAAAAAAIBJwNQAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:54:39.252Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 26,
-              "Title": "MfaRecoveryCodeRequest.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\MfaRecoveryCodeRequest.cs",
-              "RelativeDocumentMoniker": "DTOs\\Auth\\MfaRecoveryCodeRequest.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\MfaRecoveryCodeRequest.cs",
-              "RelativeToolTip": "DTOs\\Auth\\MfaRecoveryCodeRequest.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:53:33.718Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 25,
-              "Title": "JwtService.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\JwtService.cs",
-              "RelativeDocumentMoniker": "Services\\JwtService.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\JwtService.cs",
-              "RelativeToolTip": "Services\\JwtService.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAEBUwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:52:52.638Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 24,
-              "Title": "SmtpEmailSender.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\SmtpEmailSender.cs",
-              "RelativeDocumentMoniker": "Services\\SmtpEmailSender.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\SmtpEmailSender.cs",
-              "RelativeToolTip": "Services\\SmtpEmailSender.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:51:45.751Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 23,
-              "Title": "IEmailSender.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\IEmailSender.cs",
-              "RelativeDocumentMoniker": "Services\\IEmailSender.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\IEmailSender.cs",
-              "RelativeToolTip": "Services\\IEmailSender.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:51:24.672Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 22,
-              "Title": "MfaService.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\MfaService.cs",
-              "RelativeDocumentMoniker": "Services\\MfaService.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\MfaService.cs",
-              "RelativeToolTip": "Services\\MfaService.cs",
-              "ViewState": "AgIAADoAAAAAAAAAAABBwN0AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:51:01.395Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
-              "Title": "TotpService.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\TotpService.cs",
-              "RelativeDocumentMoniker": "Services\\TotpService.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\TotpService.cs",
-              "RelativeToolTip": "Services\\TotpService.cs",
-              "ViewState": "AgIAAAoAAAAAAAAAAIBQwCkAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:48:08.558Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 20,
-              "Title": "PasswordPolicy.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\PasswordPolicy.cs",
-              "RelativeDocumentMoniker": "Services\\PasswordPolicy.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\PasswordPolicy.cs",
-              "RelativeToolTip": "Services\\PasswordPolicy.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:47:46.45Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 19,
-              "Title": "UserRepository.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Data\\UserRepository.cs",
-              "RelativeDocumentMoniker": "Data\\UserRepository.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Data\\UserRepository.cs",
-              "RelativeToolTip": "Data\\UserRepository.cs",
-              "ViewState": "AgIAADkAAAAAAAAAAABRwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:46:59.141Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 18,
-              "Title": "AuthenticationRepository.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Data\\AuthenticationRepository.cs",
-              "RelativeDocumentMoniker": "Data\\AuthenticationRepository.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Data\\AuthenticationRepository.cs",
-              "RelativeToolTip": "Data\\AuthenticationRepository.cs",
-              "ViewState": "AgIAABIAAAAAAAAAAIBJwGsBAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:46:31.971Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 17,
-              "Title": "MfaChallengeState.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Models\\Auth\\MfaChallengeState.cs",
-              "RelativeDocumentMoniker": "Models\\Auth\\MfaChallengeState.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Models\\Auth\\MfaChallengeState.cs",
-              "RelativeToolTip": "Models\\Auth\\MfaChallengeState.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:45:59.281Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 16,
-              "Title": "MfaAccountState.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Models\\Auth\\MfaAccountState.cs",
-              "RelativeDocumentMoniker": "Models\\Auth\\MfaAccountState.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Models\\Auth\\MfaAccountState.cs",
-              "RelativeToolTip": "Models\\Auth\\MfaAccountState.cs",
-              "ViewState": "AgIAAAcAAAAAAAAAAIBIwAkAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:45:28.576Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 1,
               "Title": "ChangePasswordRequest.cs",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\ChangePasswordRequest.cs",
               "RelativeDocumentMoniker": "DTOs\\Auth\\ChangePasswordRequest.cs",
@@ -330,46 +96,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "PasswordResetConfirmRequest.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\PasswordResetConfirmRequest.cs",
-              "RelativeDocumentMoniker": "DTOs\\Auth\\PasswordResetConfirmRequest.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\PasswordResetConfirmRequest.cs",
-              "RelativeToolTip": "DTOs\\Auth\\PasswordResetConfirmRequest.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:44:27.571Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "PasswordResetRequest.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\PasswordResetRequest.cs",
-              "RelativeDocumentMoniker": "DTOs\\Auth\\PasswordResetRequest.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\PasswordResetRequest.cs",
-              "RelativeToolTip": "DTOs\\Auth\\PasswordResetRequest.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:44:01.766Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
-              "Title": "RecoveryCodesResponse.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\RecoveryCodesResponse.cs",
-              "RelativeDocumentMoniker": "DTOs\\Auth\\RecoveryCodesResponse.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\RecoveryCodesResponse.cs",
-              "RelativeToolTip": "DTOs\\Auth\\RecoveryCodesResponse.cs",
-              "ViewState": "AgIAAAUAAAAAAAAAAIBIwAcAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:43:43.171Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 2,
               "Title": "MfaDisableRequest.cs",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\MfaDisableRequest.cs",
               "RelativeDocumentMoniker": "DTOs\\Auth\\MfaDisableRequest.cs",
@@ -382,20 +109,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "MfaCodeRequest.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\MfaCodeRequest.cs",
-              "RelativeDocumentMoniker": "DTOs\\Auth\\MfaCodeRequest.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\MfaCodeRequest.cs",
-              "RelativeToolTip": "DTOs\\Auth\\MfaCodeRequest.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T21:41:48.011Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 3,
               "Title": "MfaSetupResponse.cs",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\MfaSetupResponse.cs",
               "RelativeDocumentMoniker": "DTOs\\Auth\\MfaSetupResponse.cs",
@@ -414,98 +128,61 @@
               "RelativeDocumentMoniker": "DTOs\\Auth\\MfaChallengeRequest.cs",
               "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\MfaChallengeRequest.cs",
               "RelativeToolTip": "DTOs\\Auth\\MfaChallengeRequest.cs",
-              "ViewState": "AgIAAAgAAAAAAAAAAIBIwA0AAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAUAAAAAAAAAAAApwBAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-04T21:40:09.071Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 4,
               "Title": "User.cs",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Models\\User.cs",
               "RelativeDocumentMoniker": "Models\\User.cs",
               "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Models\\User.cs",
               "RelativeToolTip": "Models\\User.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAABQwAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAnwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-04T21:35:45.857Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 5,
               "Title": "RegisterRequest.cs",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\RegisterRequest.cs",
               "RelativeDocumentMoniker": "DTOs\\Auth\\RegisterRequest.cs",
               "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\RegisterRequest.cs",
               "RelativeToolTip": "DTOs\\Auth\\RegisterRequest.cs",
-              "ViewState": "AgIAABEAAAAAAAAAAIBIwAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAvwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-04T21:35:44.458Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "LoginResponse.cs",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\LoginResponse.cs",
               "RelativeDocumentMoniker": "DTOs\\Auth\\LoginResponse.cs",
               "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\DTOs\\Auth\\LoginResponse.cs",
               "RelativeToolTip": "DTOs\\Auth\\LoginResponse.cs",
-              "ViewState": "AgIAAAYAAAAAAAAAAABQwAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAEAAAAAAAAAAAAswAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-04T21:35:35.457Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 7,
               "Title": "ClinicAppointmentSystem",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\ClinicAppointmentSystem.csproj",
               "RelativeDocumentMoniker": "ClinicAppointmentSystem.csproj",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\ClinicAppointmentSystem.csproj*",
-              "RelativeToolTip": "ClinicAppointmentSystem.csproj*",
-              "ViewState": "AgIAAAoAAAAAAAAAAIBZwAAAAAAAAAAAAAAAAA==",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\ClinicAppointmentSystem.csproj",
+              "RelativeToolTip": "ClinicAppointmentSystem.csproj",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAYwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
               "WhenOpened": "2026-12-04T21:35:15.116Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "AdminController.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Controllers\\AdminController.cs",
-              "RelativeDocumentMoniker": "Controllers\\AdminController.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Controllers\\AdminController.cs",
-              "RelativeToolTip": "Controllers\\AdminController.cs",
-              "ViewState": "AgIAABYAAAAAAAAAAAAkwL8AAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T18:06:20.827Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "001_AuthenticationSecurity.sql ",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\Database\\Migrations\\001_AuthenticationSecurity.sql",
-              "RelativeDocumentMoniker": "..\\Database\\Migrations\\001_AuthenticationSecurity.sql",
-              "ToolTip": "001_AuthenticationSecurity.sql ",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
-              "WhenOpened": "2026-12-04T17:00:38.757Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Program.cs",
-              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Program.cs",
-              "RelativeDocumentMoniker": "Program.cs",
-              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Program.cs",
-              "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAHEAAAAeAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T11:03:31.05Z",
               "EditorCaption": ""
             }
           ]

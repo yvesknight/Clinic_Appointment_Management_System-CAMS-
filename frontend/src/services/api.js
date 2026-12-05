@@ -1,44 +1,56 @@
+
 import axios from 'axios'
 
 /**
- * Base Axios instance.
- * The Vite dev-server proxy forwards /api/* to https://localhost:7004,
- * so we only need a relative base URL here.
+ * Shared API client.
+ * Vite forwards /api requests to the ASP.NET Core backend.
  */
 const api = axios.create({
   baseURL: '/api',
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+  },
 })
 
 /**
- * Request interceptor — attaches the JWT from localStorage to every
- * outgoing request automatically.
+ * Attach the normal authenticated session token.
+ * Restricted MFA enrollment requests supply their own token.
  */
 api.interceptors.request.use((config) => {
-  const raw = localStorage.getItem('clinic_session')
-  if (raw) {
-    try {
-      const { accessToken } = JSON.parse(raw)
-      if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`
+  if (!config.skipAuthRedirect) {
+    const raw = localStorage.getItem('clinic_session')
+
+    if (raw) {
+      try {
+        const { accessToken } = JSON.parse(raw)
+
+        if (accessToken) {
+          config.headers.Authorization = `Bearer ${accessToken}`
+        }
+      } catch {
+        // Ignore corrupted session data.
       }
-    } catch {
-      // corrupted entry — ignore, the user will be redirected to login
     }
   }
+
   return config
 })
 
 /**
- * Response interceptor — on 401, clear the session and redirect to /login.
+ * Handle expired normal authenticated sessions.
+ * Enrollment requests use a separate restricted token.
  */
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (
+      error.response?.status === 401 &&
+      !error.config?.skipAuthRedirect
+    ) {
       localStorage.removeItem('clinic_session')
       window.location.href = '/login'
     }
+
     return Promise.reject(error)
   }
 )

@@ -1,3 +1,4 @@
+
 using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
@@ -44,17 +45,46 @@ if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
 // 3. RATE LIMITING
 // ============================================================
 
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
+    // Login: 8 attempts per IP every 15 minutes.
+    options.AddPolicy("login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 8,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    // Password recovery: separate limit from login.
+    options.AddPolicy("password-recovery", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey:
+                context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 4,
+                Window = TimeSpan.FromMinutes(15),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    // Other authentication endpoints.
     options.AddPolicy("auth", context =>
         RateLimitPartition.GetFixedWindowLimiter(
             partitionKey:
                 context.Connection.RemoteIpAddress?.ToString()
                 ?? "unknown",
-
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 8,
@@ -63,6 +93,7 @@ builder.Services.AddRateLimiter(options =>
                 AutoReplenishment = true
             }));
 });
+
 
 // ============================================================
 // 4. CORS
@@ -160,16 +191,41 @@ builder.Services
                     .RequestServices
                     .GetRequiredService<UserRepository>();
 
+                var cancellationToken =
+                    context.HttpContext.RequestAborted;
+
+                // Validate the account's current authentication version.
                 var currentVersion =
                     await userRepository.GetAuthVersionAsync(
                         userId,
-                        context.HttpContext.RequestAborted);
+                        cancellationToken);
 
                 if (currentVersion is null ||
                     currentVersion.Value != tokenVersion)
                 {
                     context.Fail(
                         "The authentication session is no longer valid.");
+
+                    return;
+                }
+
+                // Enrollment tokens must only work before MFA is enabled.
+                var tokenType = principal?
+                    .FindFirstValue(JwtService.TokenTypeClaim);
+
+                if (tokenType == JwtService.EnrollmentTokenType)
+                {
+                    var user = await userRepository.GetByIdAsync(
+                        userId,
+                        cancellationToken);
+
+                    if (user is null || user.MfaEnabled)
+                    {
+                        context.Fail(
+                            "MFA enrollment is no longer available for this account.");
+
+                        return;
+                    }
                 }
             }
         };
@@ -215,6 +271,14 @@ builder.Services.AddAuthorization(options =>
         policy => policy
             .RequireRole("Patient")
             .RequireClaim(JwtService.MfaVerifiedClaim, "true"));
+
+    options.AddPolicy(
+        "MfaEnrollmentOnly",
+        policy => policy
+            .RequireAuthenticatedUser()
+            .RequireClaim(
+                JwtService.TokenTypeClaim,
+                JwtService.EnrollmentTokenType));
 });
 
 // ============================================================

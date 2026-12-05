@@ -45,18 +45,22 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
-    public async Task LoginAsync_ReturnsTokenForValidCredentialsAndPreservesRole()
+    public async Task LoginAsync_RequiresMfaEnrollmentBeforeIssuingAccessToken()
     {
         var user = CreateUser("Patient");
         var (service, userRepository, _, _) = CreateService(user);
 
-        var result = await service.LoginAsync(user.Email, "Correct horse battery staple 123!");
+        var result = await service.LoginAsync(
+            user.Email,
+            "Correct horse battery staple 123!");
 
         Assert.NotNull(result);
+        Assert.True(result.RequiresMfaEnrollment);
         Assert.False(result.RequiresMfa);
-        Assert.NotEmpty(result.AccessToken);
+        Assert.NotEmpty(result.EnrollmentToken);
+        Assert.Empty(result.AccessToken);
         Assert.Equal("Patient", result.Role);
-        Assert.True(userRepository.IsOnline);
+        Assert.False(userRepository.IsOnline);
     }
 
     [Fact]
