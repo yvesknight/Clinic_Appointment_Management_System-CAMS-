@@ -4,7 +4,7 @@ using Microsoft.Data.SqlClient;
 
 namespace ClinicAppointmentSystem.Data
 {
-    public class DoctorRepository
+    public class DoctorRepository : IAuthenticationDoctorRepository
     {
         private readonly string _connectionString;
 
