@@ -180,12 +180,3 @@ ALTER TABLE Notifications ADD CONSTRAINT FK_Notifications_Appointments FOREIGN K
 ALTER TABLE ReminderDeliveries ADD CONSTRAINT FK_ReminderDeliveries_Appointments FOREIGN KEY (AppointmentId) REFERENCES Appointments(AppointmentId);
 GO
 
--- Seed Admin and SuperAdmin accounts (password shown is the plain value hashed with BCrypt)
--- Admin login: AdminCams@gmail.com / Admin@123
--- SuperAdmin login: SuperAdmin@gmail.com / SuperAdmin@123
-INSERT INTO Users (FullName, Email, PasswordHash, Role, IsActive, CreatedAt)
-VALUES ('Admin', 'AdminCams@gmail.com', '$2a$11$SY33StHVPDJMt8ad3.UmWuANCFAzyyvgHSANfPHjLZqpg.VfBxp3K', 'Admin', 1, SYSUTCDATETIME());
-
-INSERT INTO Users (FullName, Email, PasswordHash, Role, IsActive, CreatedAt)
-VALUES ('Super Admin', 'SuperAdmin@gmail.com', '$2a$11$N0cFbnMioltMCyr4gifsReq4.Znj8JrRG4UIPbRGQM4A5XLjqWI0O', 'SuperAdmin', 1, SYSUTCDATETIME());
-GO

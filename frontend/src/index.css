@@ -1,17 +1,21 @@
 /* ── Global resets and custom variables ───────────────────────────── */
 :root {
-  --clinic-primary:   #0d6efd;
-  --clinic-secondary: #6c757d;
+  --clinic-primary:   #0d6b78;
+  --clinic-secondary: #64748b;
   --clinic-success:   #198754;
   --clinic-danger:    #dc3545;
   --clinic-warning:   #ffc107;
+  --clinic-ink:       #18333b;
+  --clinic-border:    #d8e4e8;
+  --clinic-surface:   #fff;
+  --clinic-canvas:    #eef4f6;
   --clinic-sidebar-bg: #1e2a38;
   --clinic-sidebar-text: #adb5bd;
   --clinic-sidebar-active: #0d6efd;
 }
 
 body {
-  background-color: #f8f9fa;
+  background-color: #f5f8f9;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
@@ -72,15 +76,181 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0d6efd22 0%, #0dcaf022 100%);
+  padding: 2rem 1rem;
+  background-color: var(--clinic-canvas);
 }
 
 .auth-card {
   width: 100%;
   max-width: 440px;
-  border: none;
+  border: 1px solid var(--clinic-border);
   border-radius: 1rem;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+  background-color: var(--clinic-surface);
+  box-shadow: 0 14px 36px rgba(24, 51, 59, 0.08);
+  color: var(--clinic-ink);
+}
+
+.auth-card-wide {
+  max-width: 620px;
+}
+
+.auth-brand-mark {
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 1rem;
+  border-radius: 1rem;
+  background-color: #e4f2f3;
+  color: var(--clinic-primary);
+  font-size: 1.45rem;
+}
+
+.auth-eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--clinic-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-wrapper .btn-primary,
+.security-page .btn-primary {
+  border-color: var(--clinic-primary);
+  background-color: var(--clinic-primary);
+}
+
+.auth-wrapper .btn-primary:hover,
+.security-page .btn-primary:hover {
+  border-color: #084f59;
+  background-color: #084f59;
+}
+
+.auth-wrapper .form-control:focus,
+.auth-wrapper .form-select:focus,
+.security-page .form-control:focus {
+  border-color: var(--clinic-primary);
+  box-shadow: 0 0 0 0.2rem rgba(13, 107, 120, 0.18);
+}
+
+.auth-wrapper :focus-visible,
+.security-page :focus-visible {
+  outline: 3px solid rgba(13, 107, 120, 0.35);
+  outline-offset: 2px;
+}
+
+.auth-code-input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+}
+
+.security-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(1rem, 3vw, 2.5rem) 1rem;
+  background-color: var(--clinic-canvas);
+}
+
+.security-page > * {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0;
+}
+
+.security-heading {
+  margin-bottom: 1.5rem;
+}
+
+.security-panel.card {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--clinic-border);
+  border-radius: 0.9rem;
+  box-shadow: 0 4px 16px rgba(24, 51, 59, 0.05);
+}
+
+.security-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.security-panel-heading > div:nth-child(2) {
+  flex: 1;
+}
+
+.security-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.75rem;
+  background-color: #e4f2f3;
+  color: var(--clinic-primary);
+  font-size: 1.2rem;
+}
+
+.mfa-qr {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--clinic-border);
+  border-radius: 0.75rem;
+  background-color: #fff;
+}
+
+.manual-key {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--clinic-border);
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+  background-color: #f5f8f9;
+}
+
+.recovery-code-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1.5rem;
+  max-width: 640px;
+  padding: 1rem 1rem 1rem 2.75rem;
+  border: 1px solid var(--clinic-border);
+  border-radius: 0.75rem;
+  background-color: #f8fafb;
+}
+
+.recovery-code-list code {
+  color: var(--clinic-ink);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 575.98px) {
+  .auth-wrapper {
+    align-items: flex-start;
+    padding: 1rem 0.75rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem !important;
+  }
+
+  .security-panel-heading {
+    flex-wrap: wrap;
+  }
+
+  .security-panel-heading .badge {
+    margin-left: 3.75rem;
+  }
+
+  .recovery-code-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Tables ────────────────────────────────────────────────────────── */

@@ -1,4 +1,4 @@
-# Clinic Appointment System
+# MediQueue Clinic
 
 A comprehensive web-based appointment management system for medical clinics, enabling patients to book appointments online and doctors to manage their schedules and patient consultations.
 
@@ -89,11 +89,11 @@ cd Final
 ```sql
 -- Execute the script in Database/Db.sql
 ```
-This creates the `ClinicAppointmentDB` database with all required tables and seed data.
+This creates the `ClinicAppointmentDB` database and application tables. It does not create administrator accounts or authentication state tables.
 
-**Default Admin Accounts:**
-- **Admin:** `AdminCams@gmail.com` / `Admin@123`
-- **SuperAdmin:** `SuperAdmin@gmail.com` / `SuperAdmin@123`
+**Step 3:** Run `Database/Auth_Migrations.sql` against `ClinicAppointmentDB` to add MFA, challenge, recovery-code, password-reset, and authentication-version storage. The script is repeatable and is not run automatically by the application.
+
+No default accounts are seeded. Existing user records are preserved by the migration. Public registration permits Patient and the existing approval-based Doctor workflow; Admin and SuperAdmin accounts must be provisioned by a trusted operator using unique credentials and BCrypt hashes.
 
 ### 3. Backend (API) Setup
 
@@ -119,10 +119,10 @@ dotnet run
 ```
 
 The API will start at:
-- HTTP: `http://localhost:5266`
-- HTTPS: `https://localhost:7004`
+- HTTP: `http://localhost:5223`
+- HTTPS: `https://localhost:7075`
 
-**Swagger UI:** Navigate to `http://localhost:5266/swagger` to explore and test API endpoints.
+**Swagger UI:** Navigate to `http://localhost:5223/swagger` to explore and test API endpoints.
 
 ### 4. Frontend Setup
 
@@ -133,7 +133,7 @@ cd frontend
 
 **Step 2:** Install dependencies:
 ```bash
-npm install
+npm ci
 ```
 
 **Step 3:** Start the development server:
@@ -157,7 +157,7 @@ This enables serving uploaded doctor profile pictures and certificates.
 ### Accessing the System
 
 1. **Frontend Application:** Open your browser and navigate to `http://localhost:5173`
-2. **API Documentation:** Navigate to `http://localhost:5266/swagger` for interactive API testing
+2. **API Documentation:** Navigate to `http://localhost:5223/swagger` for interactive API testing
 
 ### User Workflows
 
@@ -182,7 +182,7 @@ This enables serving uploaded doctor profile pictures and certificates.
 8. Mark appointments as Completed, Cancelled, or No Show
 
 #### As an Admin:
-1. Log in with `AdminCams@gmail.com` / `Admin@123`
+1. Sign in with an operator-provisioned Admin account
 2. View dashboard statistics
 3. Navigate to "Doctors" to see pending registrations
 4. Click "Send for Approval" to forward doctor applications to SuperAdmin
@@ -190,7 +190,7 @@ This enables serving uploaded doctor profile pictures and certificates.
 6. Generate reports with custom date ranges
 
 #### As a SuperAdmin:
-1. Log in with `SuperAdmin@gmail.com` / `SuperAdmin@123`
+1. Sign in with an operator-provisioned SuperAdmin account
 2. Navigate to "Approve Doctors"
 3. Review pending doctor applications
 4. Click "Approve" to activate doctor accounts
@@ -198,10 +198,41 @@ This enables serving uploaded doctor profile pictures and certificates.
 ### API Usage (via Swagger or HTTP Client)
 
 **Authentication:**
-1. Call `POST /api/auth/login` with email and password
-2. Copy the returned `accessToken`
-3. In Swagger, click "Authorize" and enter `Bearer <token>`
-4. All subsequent requests will include the JWT
+1. Call `POST /api/auth/login` with email and password.
+2. If MFA is enabled, the response contains a short-lived `mfaChallengeToken` and no application access token. Call `POST /api/auth/mfa/verify` with an authenticator `code` or a single-use `recoveryCode` and that challenge token.
+3. Use the resulting `accessToken` as `Bearer <token>` for protected API requests.
+4. An MFA challenge is short-lived, has a bounded attempt count, and is consumed after successful verification.
+
+## Authentication and MFA
+
+- The backend is an ASP.NET Core Web API and the frontend is a React SPA; this repository does not use Razor Pages or ASP.NET Identity.
+- Passwords use BCrypt. Public registration allows Patient accounts by default and retains the documented Doctor application/approval process; public Admin and SuperAdmin registration is rejected.
+- API JWTs carry the user's exact role (`SuperAdmin`, `Admin`, `Doctor`, or `Patient`) and an authentication version. Backend authorization policies enforce roles; React route guards are only a navigation layer.
+- Login with MFA enabled does not issue the application JWT until the authenticator code or an unused recovery code is verified.
+- Enroll at `/security`: scan the TOTP QR code or enter the manual key, verify a six-digit code, then save the recovery codes. Secret material is protected with ASP.NET Core Data Protection; recovery codes are stored as hashes and consumed once.
+- Password reset uses a random time-limited single-use token, stored hashed. The UI shows the API's generic success response; actual delivery requires SMTP configuration. If SMTP is missing, reset delivery returns an explicit service-unavailable error.
+- Changing a password, disabling MFA, or using a recovery code invalidates prior sessions through the authentication version. Users must sign in again after credential changes.
+- This project retains bearer JWTs in browser `localStorage` as selected for the current architecture. Avoid XSS; use HTTPS in deployed environments. JSON bearer requests do not use ambient cookie credentials, so cookie-based antiforgery tokens are not part of this transport.
+- Configure a durable, access-restricted Data Protection key directory with `DataProtection__KeysPath` in production. Protect the key ring at rest using deployment-managed encryption; never commit key material.
+
+### Password reset email configuration
+
+Configure these values through user secrets or environment variables (not source-controlled files): `Smtp:Host`, `Smtp:Port`, `Smtp:FromAddress`, optional paired `Smtp:Username`/`Smtp:Password`, `Smtp:EnableSsl`, and `Auth:PasswordResetUrl`. The reset URL must use HTTPS except for loopback development. Without working SMTP configuration, reset emails are not delivered.
+
+### Database migration order
+
+- Fresh install: execute `Database/Db.sql`, then `Database/Auth_Migrations.sql` in SSMS against the created `ClinicAppointmentDB`.
+- Existing database: back up first, then execute only the authentication migration if the required columns/tables are absent. Do not execute creation scripts against a database containing data.
+- `Database/Db_Migrations.sql` is a legacy application-schema migration; it is separate from authentication storage. Inspect its assumptions before applying it to an older schema.
+- No SQL script is run by application startup.
+
+### Automated tests
+
+The test project uses xUnit and in-memory repository doubles; it does not connect to production SQL Server. Run from the repository root:
+
+```powershell
+dotnet test .\ClinicAppointmentSystem.Tests\ClinicAppointmentSystem.Tests.csproj
+```
 
 **Example Endpoints:**
 - `GET /api/patient/doctors` - List all active doctors
@@ -246,7 +277,7 @@ Final/
 │   │   │   ├── ProtectedRoute.jsx     # Route authorization
 │   │   │   └── ...
 │   │   ├── pages/                     # Page components
-│   │   │   ├── auth/                  # Login and Register
+│   │   │   ├── auth/                  # Login, MFA, reset, and security pages
 │   │   │   ├── patient/               # Patient portal pages
 │   │   │   ├── doctor/                # Doctor portal pages
 │   │   │   ├── admin/                 # Admin dashboard pages
@@ -266,7 +297,8 @@ Final/
 │
 └── Database/
     ├── Db.sql                         # Full schema creation script
-    ├── Db_Migrations.sql              # Schema updates (if any)
+    ├── Db_Migrations.sql              # Legacy application-schema updates
+    ├── Auth_Migrations.sql            # MFA and password-reset storage
     └── script.sql                     # Additional database scripts
 ```
 
@@ -286,7 +318,8 @@ Final/
 - `vite.config.js` - Proxies `/api/*` requests to backend during development
 
 **Database:**
-- `Db.sql` - Creates database, tables, foreign keys, seed accounts
+- `Db.sql` - Creates the application database, tables, and foreign keys
+- `Auth_Migrations.sql` - Adds authentication persistence without seeded credentials
 
 ---
 
@@ -298,6 +331,8 @@ Final/
 - All timestamps use UTC for consistency
 - Passwords are hashed with BCrypt (cost factor 11)
 - CORS is configured for `http://localhost:5173` and `http://localhost:3000`
+- The backend reads the signing key from `Jwt:Key`; supply it through user secrets or `Jwt__Key` and use at least 32 UTF-8 bytes.
+- Authentication tests are in `ClinicAppointmentSystem.Tests`; use `dotnet test .\ClinicAppointmentSystem.Tests\ClinicAppointmentSystem.Tests.csproj` from the repository root.
 
 ---
 

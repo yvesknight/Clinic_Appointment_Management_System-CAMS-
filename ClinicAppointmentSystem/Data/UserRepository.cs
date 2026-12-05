@@ -1,9 +1,10 @@
 using ClinicAppointmentSystem.Models;
+using System.Data;
 using Microsoft.Data.SqlClient;
 
 namespace ClinicAppointmentSystem.Data
 {
-    public class UserRepository
+    public class UserRepository : IAuthenticationUserRepository
     {
         private readonly string _connectionString;
 
@@ -15,7 +16,7 @@ namespace ClinicAppointmentSystem.Data
         }
 
         private static readonly string SelectColumns =
-            "UserId, FullName, Email, PhoneNumber, PasswordHash, Role, IsActive, IsOnline, DateOfBirth, Gender, Address, CreatedAt";
+            "UserId, FullName, Email, PhoneNumber, PasswordHash, Role, IsActive, IsOnline, DateOfBirth, Gender, Address, CreatedAt, MfaEnabled, AuthVersion";
 
         private static User MapUser(SqlDataReader reader) => new User
         {
@@ -30,8 +31,74 @@ namespace ClinicAppointmentSystem.Data
             DateOfBirth = reader.IsDBNull(8) ? null : reader.GetDateTime(8),
             Gender      = reader.IsDBNull(9) ? null : reader.GetString(9),
             Address     = reader.IsDBNull(10) ? null : reader.GetString(10),
-            CreatedAt   = reader.GetDateTime(11)
+            CreatedAt   = reader.GetDateTime(11),
+            MfaEnabled  = reader.GetBoolean(12),
+            AuthVersion = reader.GetInt32(13)
         };
+
+        public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await using var command = new SqlCommand(
+                $"SELECT {SelectColumns} FROM Users WHERE Email = @Email", connection);
+            command.Parameters.Add("@Email", SqlDbType.NVarChar, 512).Value = email.Trim();
+
+            await connection.OpenAsync(cancellationToken);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            return await reader.ReadAsync(cancellationToken) ? MapUser(reader) : null;
+        }
+
+        public async Task<User?> GetByIdAsync(int userId, CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await using var command = new SqlCommand(
+                $"SELECT {SelectColumns} FROM Users WHERE UserId = @UserId", connection);
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            await connection.OpenAsync(cancellationToken);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            return await reader.ReadAsync(cancellationToken) ? MapUser(reader) : null;
+        }
+
+        public async Task<int?> GetAuthVersionAsync( int userId, CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await using var command = new SqlCommand(
+                "SELECT AuthVersion FROM Users WHERE UserId = @UserId AND IsActive = 1",
+                connection);
+
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
+            await connection.OpenAsync(cancellationToken);
+
+            var value = await command.ExecuteScalarAsync(cancellationToken);
+
+            return value is null or DBNull ? null : Convert.ToInt32(value);
+        }
+
+        public async Task SetOnlineAsync(int userId, bool isOnline, CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await using var command = new SqlCommand(
+                "UPDATE Users SET IsOnline = @IsOnline WHERE UserId = @UserId", connection);
+            command.Parameters.Add("@IsOnline", SqlDbType.Bit).Value = isOnline;
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            await connection.OpenAsync(cancellationToken);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        public async Task InvalidateSessionsAsync(int userId, bool setOffline, CancellationToken cancellationToken = default)
+        {
+            await using var connection = new SqlConnection(_connectionString);
+            await using var command = new SqlCommand(@"
+                UPDATE Users
+                SET AuthVersion = AuthVersion + 1,
+                    IsOnline = CASE WHEN @SetOffline = 1 THEN 0 ELSE IsOnline END
+                WHERE UserId = @UserId", connection);
+            command.Parameters.Add("@SetOffline", SqlDbType.Bit).Value = setOffline;
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+            await connection.OpenAsync(cancellationToken);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
 
         public User? GetByEmail(string email)
         {

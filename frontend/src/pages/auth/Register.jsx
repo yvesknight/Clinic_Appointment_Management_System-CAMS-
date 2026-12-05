@@ -56,11 +56,13 @@ export default function Register() {
   }
 
   return (
-    <div className="auth-wrapper py-5">
-      <div className="auth-card card p-4 p-md-5" style={{ maxWidth: 520 }}>
+    <main className="auth-wrapper py-5">
+      <section className="auth-card card p-4 p-md-5 auth-card-wide" aria-labelledby="register-title">
         <div className="text-center mb-4">
-          <i className="bi bi-hospital fs-1 text-primary" />
-          <h4 className="fw-bold mt-2">Create an Account</h4>
+          <div className="auth-brand-mark" aria-hidden="true"><i className="bi bi-hospital" /></div>
+          <p className="auth-eyebrow">MediQueue Clinic</p>
+          <h1 className="h3 fw-bold mt-1" id="register-title">Create your account</h1>
+          <p className="text-muted">Join the clinic community.</p>
         </div>
 
         <Alert type="danger"  message={error}   onClose={() => setError('')} />
@@ -68,33 +70,33 @@ export default function Register() {
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label className="form-label fw-semibold">Full Name</label>
-            <input name="fullName" className="form-control" value={form.fullName}
+            <label className="form-label fw-semibold" htmlFor="register-name">Full name</label>
+            <input id="register-name" name="fullName" className="form-control" maxLength={300} value={form.fullName}
               onChange={handleChange} required />
           </div>
 
           <div className="mb-3">
-            <label className="form-label fw-semibold">Email</label>
-            <input type="email" name="email" className="form-control" value={form.email}
+            <label className="form-label fw-semibold" htmlFor="register-email">Email</label>
+            <input id="register-email" type="email" name="email" maxLength={512} className="form-control" value={form.email}
               onChange={handleChange} required />
           </div>
 
           <div className="row g-3 mb-3">
             <div className="col">
-              <label className="form-label fw-semibold">Password</label>
-              <input type="password" name="password" className="form-control" value={form.password}
-                onChange={handleChange} required minLength={6} />
+              <label className="form-label fw-semibold" htmlFor="register-password">Password</label>
+              <input id="register-password" autoComplete="new-password" type="password" name="password" className="form-control" value={form.password}
+                onChange={handleChange} required minLength={12} maxLength={72} />
             </div>
             <div className="col">
-              <label className="form-label fw-semibold">Confirm Password</label>
-              <input type="password" name="confirmPassword" className="form-control"
+              <label className="form-label fw-semibold" htmlFor="register-confirm-password">Confirm password</label>
+              <input id="register-confirm-password" autoComplete="new-password" type="password" name="confirmPassword" className="form-control"
                 value={form.confirmPassword} onChange={handleChange} required />
             </div>
           </div>
 
           <div className="mb-3">
-            <label className="form-label fw-semibold">I am a</label>
-            <select name="role" className="form-select" value={form.role} onChange={handleChange}>
+            <label className="form-label fw-semibold" htmlFor="register-role">I am registering as</label>
+            <select id="register-role" name="role" className="form-select" value={form.role} onChange={handleChange}>
               <option value="Patient">Patient</option>
               <option value="Doctor">Doctor</option>
             </select>
@@ -104,18 +106,18 @@ export default function Register() {
           {form.role === 'Doctor' && (
             <>
               <div className="mb-3">
-                <label className="form-label fw-semibold">Profile Picture <span className="text-danger">*</span></label>
-                <input type="file" className="form-control" accept=".jpg,.jpeg,.png"
+                <label className="form-label fw-semibold" htmlFor="doctor-picture">Profile picture <span className="text-danger">*</span></label>
+                <input id="doctor-picture" type="file" className="form-control" accept=".jpg,.jpeg,.png"
                   onChange={e => setProfilePicture(e.target.files[0])} required />
               </div>
               <div className="mb-3">
-                <label className="form-label fw-semibold">Medical Certificate <span className="text-danger">*</span></label>
-                <input type="file" className="form-control" accept=".jpg,.jpeg,.png,.pdf"
+                <label className="form-label fw-semibold" htmlFor="doctor-certificate">Medical certificate <span className="text-danger">*</span></label>
+                <input id="doctor-certificate" type="file" className="form-control" accept=".jpg,.jpeg,.png,.pdf"
                   onChange={e => setCertificateFile(e.target.files[0])} required />
               </div>
               <div className="mb-3">
-                <label className="form-label fw-semibold">Short Bio <span className="text-danger">*</span></label>
-                <textarea name="bio" className="form-control" rows={4} value={form.bio}
+                <label className="form-label fw-semibold" htmlFor="doctor-bio">Short bio <span className="text-danger">*</span></label>
+                <textarea id="doctor-bio" name="bio" className="form-control" rows={4} value={form.bio}
                   onChange={handleChange} placeholder="Tell us about your medical background…" required />
               </div>
             </>
@@ -133,7 +135,7 @@ export default function Register() {
           Already have an account?{' '}
           <Link to="/login" className="text-primary fw-semibold">Sign in</Link>
         </p>
-      </div>
-    </div>
+      </section>
+    </main>
   )
 }

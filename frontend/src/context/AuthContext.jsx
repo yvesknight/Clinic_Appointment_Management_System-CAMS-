@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useCallback } from 'react'
+import { authService } from '../services/authService'
 
 const AuthContext = createContext(null)
 
@@ -24,13 +25,32 @@ export function AuthProvider({ children }) {
     setSession(data)
   }, [])
 
-  const logout = useCallback(() => {
+  const updateAccessToken = useCallback((accessToken) => {
+    setSession(previous => {
+      if (!previous) return previous
+      const updated = { ...previous, accessToken }
+      localStorage.setItem('clinic_session', JSON.stringify(updated))
+      return updated
+    })
+  }, [])
+
+  const clearSession = useCallback(() => {
     localStorage.removeItem('clinic_session')
     setSession(null)
   }, [])
 
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout()
+    } catch {
+      // The local session must still be cleared if the API is unavailable.
+    } finally {
+      clearSession()
+    }
+  }, [clearSession])
+
   return (
-    <AuthContext.Provider value={{ session, login, logout }}>
+    <AuthContext.Provider value={{ session, login, logout, updateAccessToken, clearSession }}>
       {children}
     </AuthContext.Provider>
   )

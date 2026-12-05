@@ -1,10 +1,15 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/shared/ProtectedRoute'
 
 // Auth
 import Login    from './pages/auth/Login'
 import Register from './pages/auth/Register'
+import MfaVerification from './pages/auth/MfaVerification'
+import Logout from './pages/auth/Logout'
+import ForgotPassword from './pages/auth/ForgotPassword'
+import ResetPassword from './pages/auth/ResetPassword'
+import SecuritySettings from './pages/auth/SecuritySettings'
 
 // Admin
 import AdminDashboard           from './pages/admin/AdminDashboard'
@@ -36,12 +41,15 @@ import PatientProfile         from './pages/patient/PatientProfile'
 
 function Unauthorized() {
   return (
-    <div className="d-flex flex-column align-items-center justify-content-center" style={{ minHeight: '100vh' }}>
-      <i className="bi bi-shield-exclamation fs-1 text-danger mb-3" />
-      <h4>Access Denied</h4>
-      <p className="text-muted">You don't have permission to view this page.</p>
-      <a href="/login" className="btn btn-primary">Back to Login</a>
-    </div>
+    <main className="auth-wrapper">
+      <section className="auth-card card p-4 p-md-5 text-center" aria-labelledby="denied-title">
+        <div className="auth-brand-mark" aria-hidden="true"><i className="bi bi-shield-exclamation" /></div>
+        <p className="auth-eyebrow">MediQueue Clinic</p>
+        <h1 className="h3 fw-bold" id="denied-title">Access denied</h1>
+        <p className="text-muted">Your account does not have permission to view this page.</p>
+        <Link to="/login" className="btn btn-primary">Back to sign in</Link>
+      </section>
+    </main>
   )
 }
 
@@ -53,7 +61,12 @@ export default function App() {
           {/* Public */}
           <Route path="/login"        element={<Login />} />
           <Route path="/register"     element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/mfa/verify" element={<MfaVerification />} />
+          <Route path="/logout" element={<Logout />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
+          <Route path="/security" element={<ProtectedRoute><SecuritySettings /></ProtectedRoute>} />
           <Route path="/"             element={<Navigate to="/login" replace />} />
 
           {/* Admin */}

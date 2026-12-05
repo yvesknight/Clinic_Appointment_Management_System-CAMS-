@@ -14,7 +14,8 @@ namespace ClinicAppointmentSystem.DTOs.Auth
         public string Email { get; set; } = string.Empty;
 
         [Required]
-        [MinLength(6)]
+        [MinLength(12, ErrorMessage = "Password must be at least 12 characters.")]
+        [MaxLength(72, ErrorMessage = "Password must not exceed 72 characters.")]
         public string Password { get; set; } = string.Empty;
 
         [Required]
