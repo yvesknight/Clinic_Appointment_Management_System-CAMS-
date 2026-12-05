@@ -69,7 +69,7 @@ namespace ClinicAppointmentSystem.Controllers
         }
 
         [HttpPost("mfa/setup")]
-        [Authorize]
+        [Authorize(Policy = "MfaEnrollmentOnly")]
         [EnableRateLimiting("auth")]
         public async Task<IActionResult> BeginMfaSetup(CancellationToken cancellationToken)
         {
@@ -93,7 +93,7 @@ namespace ClinicAppointmentSystem.Controllers
         }
 
         [HttpPost("mfa/confirm")]
-        [Authorize]
+        [Authorize(Policy = "MfaEnrollmentOnly")]
         [EnableRateLimiting("auth")]
         public async Task<IActionResult> ConfirmMfaSetup([FromBody] MfaCodeRequest request, CancellationToken cancellationToken)
         {

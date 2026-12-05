@@ -1,5 +1,4 @@
 -- Run this against an existing ClinicAppointmentDB created from an older Db.sql.
--- Safe to re-run: every change is guarded so it only applies once.
 USE ClinicAppointmentDB;
 GO
 

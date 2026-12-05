@@ -81,7 +81,9 @@ This will:
 - Create the `ClinicAppointmentDB` database
 - Create all required tables
 - Set up foreign keys and constraints
-- Insert two admin accounts
+
+After the creation script finishes, execute `Database/Auth_Migrations.sql` against `ClinicAppointmentDB`. It adds MFA, challenge, recovery-code, password-reset, and authentication-version storage. The application does not run SQL migrations automatically.
+No administrator accounts are seeded. Existing user rows are preserved by the auth migration. Public registration is limited to Patient and the existing approval-based Doctor workflow; Admin and SuperAdmin accounts require secure operator provisioning.
 
 ### 3.4 Verify Database Creation
 
@@ -94,9 +96,7 @@ GO
 SELECT * FROM Users;
 ```
 
-You should see 2 rows:
-- `AdminCams@gmail.com` (Admin)
-- `SuperAdmin@gmail.com` (SuperAdmin)
+The new database starts without users. Create a test Patient account through the registration page, or provision administrative accounts through your controlled operator process.
 
 ---
 
@@ -126,6 +126,20 @@ Open `appsettings.json` and verify the connection string matches your SQL Server
 ```json
 "DefaultConnection": "Data Source=localhost;Initial Catalog=ClinicAppointmentDB;User Id=sa;Password=YourPassword;Encrypt=True;TrustServerCertificate=True"
 ```
+
+### 4.2.1 Configure the JWT signing key
+
+The API requires a private signing key of at least 32 UTF-8 bytes. Do not put it in source control. From the API project directory, create a local User Secrets store and set a random development key:
+
+```powershell
+dotnet user-secrets init
+$jwtKey = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+dotnet user-secrets set "Jwt:Key" $jwtKey
+```
+
+For deployment, set `Jwt__Key` using the platform's secret manager. Configure `DataProtection__KeysPath` to a durable, access-restricted directory; protect the key ring at rest with deployment-managed encryption. Never share keys across untrusted applications.
+
+Password-reset email uses the existing SMTP sender. Configure `Smtp__Host`, `Smtp__Port`, `Smtp__FromAddress`, `Smtp__EnableSsl`, and `Auth__PasswordResetUrl`. `Smtp__Username` and `Smtp__Password` must be set together when the server requires authentication. The reset URL must be HTTPS, except on loopback development. Without these values, the UI reports that reset delivery is unavailable.
 
 ### 4.3 Add Static File Support (Critical Fix)
 
@@ -185,9 +199,9 @@ dotnet run
 You should see output like:
 ```
 info: Microsoft.Hosting.Lifetime[14]
-      Now listening on: http://localhost:5266
+      Now listening on: http://localhost:5223
 info: Microsoft.Hosting.Lifetime[14]
-      Now listening on: https://localhost:7004
+      Now listening on: https://localhost:7075
 ```
 
 **Keep this terminal window open** — the API must stay running.
@@ -196,23 +210,12 @@ info: Microsoft.Hosting.Lifetime[14]
 
 Open a browser and navigate to:
 ```
-http://localhost:5266/swagger
+http://localhost:5223/swagger
 ```
 
 You should see the Swagger UI with all API endpoints listed.
 
-**Test Login:**
-1. Expand `POST /api/auth/login`
-2. Click **Try it out**
-3. Enter:
-   ```json
-   {
-     "email": "AdminCams@gmail.com",
-     "password": "Admin@123"
-   }
-   ```
-4. Click **Execute**
-5. You should get a `200 OK` response with an `accessToken`
+**Test Login:** use an account provisioned for your local environment. `POST /api/auth/login` returns an access token for users without MFA; users with MFA receive a short-lived challenge and must call `POST /api/auth/mfa/verify` with either a six-digit authenticator code or an unused recovery code before receiving a token.
 
 ---
 
@@ -229,12 +232,10 @@ cd frontend
 ### 5.2 Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 This will install React, Vite, Axios, Bootstrap, and all other dependencies.
-
-**If you see warnings about `axios` version**, it's safe to ignore them (the package.json has a minor version typo but npm will resolve it correctly).
 
 ### 5.3 Verify Vite Configuration
 
@@ -247,7 +248,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:5266',
+        target: 'http://localhost:5223',
         changeOrigin: true,
         secure: false,
       },
@@ -262,6 +263,21 @@ This proxies all `/api/*` requests from the frontend to the backend.
 
 ```bash
 npm run dev
+```
+
+### 5.5 Run authentication tests
+
+From the repository root, use the test project. The tests use in-memory repositories and do not connect to SQL Server:
+
+```powershell
+dotnet test .\ClinicAppointmentSystem.Tests\ClinicAppointmentSystem.Tests.csproj
+```
+
+To build the API and frontend from the repository root:
+
+```powershell
+dotnet build .\ClinicAppointmentSystem\ClinicAppointmentSystem.csproj
+npm --prefix .\frontend run build
 ```
 
 You should see:
@@ -286,128 +302,23 @@ http://localhost:5173
 
 You should see the **Login** page.
 
-### 6.2 Test Login as Admin
+### 6.2 Sign in
 
-1. Enter:
-   - **Email:** `AdminCams@gmail.com`
-   - **Password:** `Admin@123`
-2. Click **Login**
-3. You should be redirected to the **Admin Dashboard**
-
-### 6.3 Test Login as SuperAdmin
-
-1. Log out (click the **Logout** button in the sidebar)
-2. Log in with:
-   - **Email:** `SuperAdmin@gmail.com`
-   - **Password:** `SuperAdmin@123`
-3. You should be redirected to the **SuperAdmin** page (Approve Doctors)
+Use an account provisioned for your local environment. A Patient account can be created through public registration. Admin and SuperAdmin accounts are not seeded and must be provisioned by a trusted operator.
 
 ---
 
-## Step 7: Test the Full Workflow
+## Step 7: Verify Authentication and Security
 
-Follow this sequence to verify everything works:
+1. Register a local Patient account using a unique email and a password of at least 12 characters.
+2. Sign in and verify the Patient dashboard opens. Directly visiting another role's dashboard should be denied by frontend routing; API authorization remains authoritative.
+3. Open **Security**, begin authenticator enrollment, scan the QR code or enter the manual key, then confirm with the current six-digit authenticator code.
+4. Save the recovery codes securely. Sign out and sign in again using a current TOTP code. Sign out and use one recovery code; confirm that reusing that code fails.
+5. Test password change from **Security** with the current password and confirm the session ends after success.
+6. To test password reset, configure SMTP first, request a reset, and use the emailed single-use link before its 30-minute expiry. Without SMTP configuration, reset delivery is unavailable and the API reports that explicitly.
+7. Test Doctor signup with your own test details and valid files; approval still requires separately provisioned Admin and SuperAdmin accounts.
 
-### 7.1 Register a Patient
-
-1. Log out if logged in
-2. Click **Register** on the login page
-3. Select **Patient** as the role
-4. Fill in the form:
-   - Full Name: `John Doe`
-   - Email: `john@example.com`
-   - Password: `Patient@123`
-   - Confirm Password: `Patient@123`
-5. Click **Register**
-6. You should see: "Registration successful. You can now log in."
-7. Log in with `john@example.com` / `Patient@123`
-8. Verify the **Patient Dashboard** loads
-
-### 7.2 Register a Doctor
-
-1. Log out
-2. Click **Register**
-3. Select **Doctor** as the role
-4. Fill in the form:
-   - Full Name: `Dr. Sarah Smith`
-   - Email: `sarah@example.com`
-   - Password: `Doctor@123`
-   - Confirm Password: `Doctor@123`
-   - Bio: `Experienced cardiologist with 10 years of practice.`
-   - **Profile Picture:** Upload any `.jpg` or `.png` image
-   - **Certificate:** Upload any `.jpg`, `.png`, or `.pdf` file
-5. Click **Register**
-6. You should see: "Registration request submitted. You will be notified once approved."
-
-### 7.3 Admin Sends Doctor for Approval
-
-1. Log in as Admin (`AdminCams@gmail.com` / `Admin@123`)
-2. Navigate to **Doctors** in the sidebar
-3. Find `Dr. Sarah Smith` in the list
-4. Click **Send for Approval**
-5. Status should change to "Sent to SuperAdmin"
-
-### 7.4 SuperAdmin Approves Doctor
-
-1. Log out and log in as SuperAdmin (`SuperAdmin@gmail.com` / `SuperAdmin@123`)
-2. You should see `Dr. Sarah Smith` in the pending list
-3. Click **Approve**
-4. The doctor should disappear from the list (now approved)
-
-### 7.5 Doctor Sets Schedule
-
-1. Log out and log in as the doctor (`sarah@example.com` / `Doctor@123`)
-2. Navigate to **My Schedule** in the sidebar
-3. Add schedule rows:
-   - **Monday:** 09:00 - 17:00
-   - **Tuesday:** 09:00 - 17:00
-   - **Wednesday:** 09:00 - 17:00
-4. Click **Save Schedule**
-5. Reload the page and verify the schedule persists
-
-### 7.6 Patient Books Appointment
-
-1. Log out and log in as the patient (`john@example.com` / `Patient@123`)
-2. Navigate to **Find Doctors**
-3. Click **Book Appointment** next to `Dr. Sarah Smith`
-4. Select:
-   - **Service:** (you need to create one first as Admin — see Step 7.7)
-   - **Date:** Tomorrow's date
-   - **Time:** 10:00 - 11:00
-5. Click **Book Appointment**
-6. You should see: "Appointment booked successfully."
-7. Navigate to **Appointments** to see your booking
-
-### 7.7 Admin Creates Consultation Service (Required for Booking)
-
-Before patients can book, you need at least one consultation service:
-
-1. Log in as Admin
-2. Navigate to **Services** (Consultation Services)
-3. Click **Add Service** (or similar button)
-4. Fill in:
-   - **Name:** `General Consultation`
-   - **Description:** `Standard consultation session`
-   - **Duration:** `30` minutes
-   - **Price:** `50.00`
-5. Click **Save**
-
-Now patients can select this service when booking.
-
-### 7.8 Doctor Completes Appointment
-
-1. Log in as the doctor (`sarah@example.com` / `Doctor@123`)
-2. Navigate to **Appointments**
-3. Find the appointment with `John Doe`
-4. Click on it to view details
-5. Click **Complete** (or change status to Completed)
-6. Status should update to "Completed"
-
-### 7.9 Patient Views History
-
-1. Log in as the patient (`john@example.com` / `Patient@123`)
-2. Navigate to **History** in the sidebar
-3. You should see the completed appointment
+Automated service tests do not require a live SQL database. To validate actual SQL integration, use an isolated test database after manually applying the documented migrations.
 
 ---
 
@@ -421,7 +332,7 @@ Now patients can select this service when booking.
 **Error: "Cannot find database ClinicAppointmentDB"**
 - Fix: Re-run `Database/Db.sql` in SSMS
 
-**Port 5266 is already in use**
+**Port 5223 is already in use**
 - Fix: Kill the process using that port or change the port in `Properties/launchSettings.json`
 
 ### Frontend Won't Start
@@ -439,7 +350,7 @@ Now patients can select this service when booking.
 - Check the `Users` table in the database to confirm accounts exist
 
 **Error: "Network Error"**
-- Ensure the API is running on `http://localhost:5266`
+- Ensure the API is running on `http://localhost:5223`
 - Check the browser console for CORS errors
 - Verify CORS origins in `appsettings.json` include `http://localhost:5173`
 
@@ -495,13 +406,12 @@ The database persists, so all users and data will still be there.
 
 ## Quick Reference
 
-| Component | URL | Credentials |
-|-----------|-----|-------------|
-| **Frontend** | `http://localhost:5173` | See below |
-| **API** | `http://localhost:5266` | N/A |
-| **Swagger** | `http://localhost:5266/swagger` | N/A |
-| **Admin** | Login page | `AdminCams@gmail.com` / `Admin@123` |
-| **SuperAdmin** | Login page | `SuperAdmin@gmail.com` / `SuperAdmin@123` |
+| Component | URL | Notes |
+|-----------|-----|-------|
+| **Frontend** | `http://localhost:5173` | Vite development server |
+| **API** | `http://localhost:5223` | HTTP launch profile |
+| **API (HTTPS)** | `https://localhost:7075` | HTTPS launch profile |
+| **Swagger** | `http://localhost:5223/swagger` | Development only |
 | **Database** | SSMS | `ClinicAppointmentDB` |
 
 ---
@@ -513,6 +423,9 @@ The database persists, so all users and data will still be there.
 - The database only needs to be created once (unless you want to reset it)
 - Uploaded files are stored in `ClinicAppointmentSystem/wwwroot/uploads/doctors/`
 - JWT tokens expire after 60 minutes (configurable in `appsettings.json`)
+- No default admin credentials or user accounts are seeded.
+- Run `dotnet test .\ClinicAppointmentSystem.Tests\ClinicAppointmentSystem.Tests.csproj` from the repository root to execute auth tests.
+- Configure SMTP before testing password reset; configure `DataProtection__KeysPath` with durable protected storage for deployments.
 
 ---
 

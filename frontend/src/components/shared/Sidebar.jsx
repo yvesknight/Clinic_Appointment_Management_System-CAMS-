@@ -1,6 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { authService } from '../../services/authService'
 
 const navItems = {
   Admin: [
@@ -31,16 +30,13 @@ const navItems = {
 }
 
 export default function Sidebar() {
-  const { session, logout } = useAuth()
+  const { session } = useAuth()
   const navigate = useNavigate()
 
-  const items = navItems[session?.role] ?? []
-
-  async function handleLogout() {
-    try { await authService.logout() } catch { /* ignore */ }
-    logout()
-    navigate('/login')
-  }
+  const items = [
+    ...(navItems[session?.role] ?? []),
+    { to: '/security', icon: 'bi-shield-lock', label: 'Security' },
+  ]
 
   return (
     <nav className="sidebar d-flex flex-column p-2 shadow">
@@ -77,7 +73,7 @@ export default function Sidebar() {
       <div className="p-2 border-top border-secondary">
         <button
           className="btn btn-sm btn-outline-danger w-100"
-          onClick={handleLogout}
+          onClick={() => navigate('/logout')}
         >
           <i className="bi bi-box-arrow-right me-2" />
           Logout

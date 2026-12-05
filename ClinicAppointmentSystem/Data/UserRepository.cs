@@ -59,14 +59,19 @@ namespace ClinicAppointmentSystem.Data
             return await reader.ReadAsync(cancellationToken) ? MapUser(reader) : null;
         }
 
-        public async Task<int?> GetAuthVersionAsync(int userId, CancellationToken cancellationToken = default)
+        public async Task<int?> GetAuthVersionAsync( int userId, CancellationToken cancellationToken = default)
         {
             await using var connection = new SqlConnection(_connectionString);
             await using var command = new SqlCommand(
-                "SELECT AuthVersion FROM Users WHERE UserId = @UserId AND IsActive = 1", connection);
+                "SELECT AuthVersion FROM Users WHERE UserId = @UserId AND IsActive = 1",
+                connection);
+
             command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
             await connection.OpenAsync(cancellationToken);
+
             var value = await command.ExecuteScalarAsync(cancellationToken);
+
             return value is null or DBNull ? null : Convert.ToInt32(value);
         }
 

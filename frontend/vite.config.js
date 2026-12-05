@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       // Forward all /api calls to the ASP.NET Core backend during development
       '/api': {
-        target: 'http://localhost:5266',
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:5223',
         changeOrigin: true,
         secure: false,
       },
