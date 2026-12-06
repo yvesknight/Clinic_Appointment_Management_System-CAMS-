@@ -18,6 +18,9 @@ export default function DoctorProfile() {
         setProfile(pRes.data)
         setSpecs(sRes.data)
       })
+      .catch(err => {
+        setMsg({ type: 'danger', text: err.response?.data?.error ?? 'Could not load your profile.' })
+      })
       .finally(() => setLoading(false))
   }, [])
 
@@ -48,6 +51,15 @@ export default function DoctorProfile() {
   }
 
   if (loading) return <DashboardLayout><LoadingSpinner /></DashboardLayout>
+
+  if (!profile) {
+    return (
+      <DashboardLayout>
+        <h4 className="fw-bold mb-4">My Profile</h4>
+        <Alert type={msg.type || 'danger'} message={msg.text || 'Could not load your profile.'} onClose={() => setMsg({ type: '', text: '' })} />
+      </DashboardLayout>
+    )
+  }
 
   return (
     <DashboardLayout>

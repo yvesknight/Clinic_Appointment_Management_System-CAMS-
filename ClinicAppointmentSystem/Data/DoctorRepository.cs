@@ -119,7 +119,7 @@ namespace ClinicAppointmentSystem.Data
                        d.Qualifications, d.YearsOfExperience, d.Biography AS Bio
                 FROM Doctors d
                 INNER JOIN Users u ON u.UserId = d.UserId
-                INNER JOIN Specializations s ON s.SpecializationId = d.SpecializationId
+                LEFT JOIN Specializations s ON s.SpecializationId = d.SpecializationId
                 WHERE u.Email = @Email AND u.Role = 'Doctor'
                 """;
             await using var connection = CreateConnection();
