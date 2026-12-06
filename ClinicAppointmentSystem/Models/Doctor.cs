@@ -10,6 +10,8 @@ namespace ClinicAppointmentSystem.Models
         public int? SpecializationId { get; set; }
         public string? SpecializationName { get; set; }
         public string? LicenseNumber { get; set; }
+        public string? Qualifications { get; set; }
+        public int YearsOfExperience { get; set; }
         public string? Biography { get; set; }
         public string? ProfilePicturePath { get; set; }
         public string? CertificatePath { get; set; }

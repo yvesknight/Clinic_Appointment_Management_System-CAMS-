@@ -57,5 +57,31 @@ namespace ClinicAppointmentSystem.Controllers
 
             return Ok(new { message = $"Dr. {doctor.FullName} has been approved." });
         }
+
+        // ── POST /api/superadmin/doctors/{id}/decline ────────────────────────
+        /// <summary>
+        /// Declines a doctor's registration, setting ApprovalStatus to 'Declined'.
+        /// A declined doctor is told their registration was declined if they try to log in.
+        /// </summary>
+        [HttpPost("doctors/{id:int}/decline")]
+        public IActionResult DeclineDoctor(int id)
+        {
+            var doctor = _doctorRepository.GetById(id);
+            if (doctor == null) return NotFound(new { error = "Doctor not found." });
+
+            if (doctor.ApprovalStatus == "Active")
+                return Conflict(new { error = "Doctor is already approved." });
+
+            if (doctor.ApprovalStatus == "Declined")
+                return Conflict(new { error = "Doctor registration is already declined." });
+
+            _doctorRepository.Decline(id);
+
+            _notificationRepository.NotifyRole("Admin",
+                "Doctor registration declined",
+                $"Dr. {doctor.FullName}'s registration has been declined by the SuperAdmin.");
+
+            return Ok(new { message = $"Dr. {doctor.FullName}'s registration has been declined." });
+        }
     }
 }

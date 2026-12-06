@@ -12,6 +12,12 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      // Doctor profile pictures and certificates are served as static files by the API.
+      '/uploads': {
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:5223',
+        changeOrigin: true,
+        secure: false,
+      },
     },
   },
 })

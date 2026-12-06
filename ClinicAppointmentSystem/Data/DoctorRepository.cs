@@ -246,7 +246,8 @@ namespace ClinicAppointmentSystem.Data
         private const string BaseSelect = @"
             SELECT d.DoctorId, d.UserId, u.FullName, u.Email, u.PhoneNumber,
                    d.SpecializationId, s.Name,
-                   d.LicenseNumber, d.Biography, d.ProfilePicturePath, d.CertificatePath,
+                   d.LicenseNumber, d.Qualifications, d.YearsOfExperience,
+                   d.Biography, d.ProfilePicturePath, d.CertificatePath,
                    d.ApprovalStatus, d.ApprovalRequestSentAt, u.CreatedAt
             FROM Doctors d
             JOIN Users u ON u.UserId = d.UserId
@@ -262,12 +263,14 @@ namespace ClinicAppointmentSystem.Data
             SpecializationId      = reader.IsDBNull(5)  ? null : reader.GetInt32(5),
             SpecializationName    = reader.IsDBNull(6)  ? null : reader.GetString(6),
             LicenseNumber         = reader.IsDBNull(7)  ? null : reader.GetString(7),
-            Biography             = reader.IsDBNull(8)  ? null : reader.GetString(8),
-            ProfilePicturePath    = reader.IsDBNull(9)  ? null : reader.GetString(9),
-            CertificatePath       = reader.IsDBNull(10) ? null : reader.GetString(10),
-            ApprovalStatus        = reader.GetString(11),
-            ApprovalRequestSentAt = reader.IsDBNull(12) ? null : reader.GetDateTime(12),
-            CreatedAt             = reader.GetDateTime(13)
+            Qualifications        = reader.IsDBNull(8)  ? null : reader.GetString(8),
+            YearsOfExperience     = reader.GetInt32(9),
+            Biography             = reader.IsDBNull(10) ? null : reader.GetString(10),
+            ProfilePicturePath    = reader.IsDBNull(11) ? null : reader.GetString(11),
+            CertificatePath       = reader.IsDBNull(12) ? null : reader.GetString(12),
+            ApprovalStatus        = reader.GetString(13),
+            ApprovalRequestSentAt = reader.IsDBNull(14) ? null : reader.GetDateTime(14),
+            CreatedAt             = reader.GetDateTime(15)
         };
 
         public void Create(int userId, int? specializationId, string? licenseNumber,
@@ -375,6 +378,18 @@ namespace ClinicAppointmentSystem.Data
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(
                 "UPDATE Doctors SET ApprovalStatus = 'Active' WHERE DoctorId = @DoctorId",
+                connection);
+            command.Parameters.AddWithValue("@DoctorId", doctorId);
+
+            connection.Open();
+            command.ExecuteNonQuery();
+        }
+
+        public void Decline(int doctorId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(
+                "UPDATE Doctors SET ApprovalStatus = 'Declined' WHERE DoctorId = @DoctorId",
                 connection);
             command.Parameters.AddWithValue("@DoctorId", doctorId);
 

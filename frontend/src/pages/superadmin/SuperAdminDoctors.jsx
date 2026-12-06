@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import DashboardLayout from '../../components/shared/DashboardLayout'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
+import DoctorDetailsCard from '../../components/shared/DoctorDetailsCard'
 import { superAdminService } from '../../services/superAdminService'
 
 export default function SuperAdminDoctors() {
-  const [doctors, setDoctors] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [msg, setMsg]         = useState({ type: '', text: '' })
+  const [doctors, setDoctors]   = useState([])
+  const [loading, setLoading]   = useState(true)
+  const [msg, setMsg]           = useState({ type: '', text: '' })
+  const [viewing, setViewing]   = useState(null)
 
   const load = () => {
     setLoading(true)
@@ -28,6 +30,16 @@ export default function SuperAdminDoctors() {
     }
   }
 
+  async function handleDecline(id, name) {
+    try {
+      await superAdminService.declineDoctor(id)
+      setMsg({ type: 'success', text: `Dr. ${name}'s registration has been declined.` })
+      load()
+    } catch (err) {
+      setMsg({ type: 'danger', text: err.response?.data?.error ?? 'Decline failed.' })
+    }
+  }
+
   return (
     <DashboardLayout>
       <h4 className="fw-bold mb-4">Doctor Approval Queue</h4>
@@ -40,7 +52,7 @@ export default function SuperAdminDoctors() {
               <table className="table table-hover mb-0">
                 <thead className="table-light">
                   <tr>
-                    <th>Name</th><th>Email</th><th>Specialization</th>
+                    <th>Name</th><th>Email</th><th>Details</th>
                     <th>Request Sent</th><th>Registered</th><th></th>
                   </tr>
                 </thead>
@@ -51,13 +63,22 @@ export default function SuperAdminDoctors() {
                         <tr key={d.doctorId}>
                           <td className="fw-semibold">{d.fullName}</td>
                           <td>{d.email}</td>
-                          <td>{d.specializationName ?? '—'}</td>
+                          <td>
+                            <button className="btn btn-sm btn-outline-secondary"
+                              onClick={() => setViewing(d)}>
+                              <i className="bi bi-eye me-1" />View
+                            </button>
+                          </td>
                           <td>{d.approvalRequestSentAt ? new Date(d.approvalRequestSentAt).toLocaleDateString() : '—'}</td>
                           <td>{new Date(d.createdAt).toLocaleDateString()}</td>
-                          <td>
-                            <button className="btn btn-sm btn-success"
+                          <td className="text-nowrap">
+                            <button className="btn btn-sm btn-success me-2"
                               onClick={() => handleApprove(d.doctorId, d.fullName)}>
                               <i className="bi bi-check-lg me-1" />Approve
+                            </button>
+                            <button className="btn btn-sm btn-outline-danger"
+                              onClick={() => handleDecline(d.doctorId, d.fullName)}>
+                              <i className="bi bi-x-lg me-1" />Decline
                             </button>
                           </td>
                         </tr>
@@ -68,6 +89,8 @@ export default function SuperAdminDoctors() {
             </div>
           </div>
       }
+
+      <DoctorDetailsCard doctor={viewing} onClose={() => setViewing(null)} />
     </DashboardLayout>
   )
 }

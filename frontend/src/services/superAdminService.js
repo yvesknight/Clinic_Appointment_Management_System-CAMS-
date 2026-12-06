@@ -6,4 +6,7 @@ export const superAdminService = {
 
   approveDoctor: (id) =>
     api.post(`/superadmin/doctors/${id}/approve`),
+
+  declineDoctor: (id) =>
+    api.post(`/superadmin/doctors/${id}/decline`),
 }

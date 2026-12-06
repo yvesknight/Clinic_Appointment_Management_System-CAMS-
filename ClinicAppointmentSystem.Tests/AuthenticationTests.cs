@@ -75,6 +75,32 @@ public sealed class AuthenticationTests
     }
 
     [Fact]
+    public async Task LoginAsync_ReturnsPendingApprovalForUnapprovedDoctor()
+    {
+        var user = CreateUser("Doctor");
+        var (service, _, _, _) = CreateService(user, doctorApprovalStatus: "Pending");
+
+        var result = await service.LoginAsync(user.Email, "Correct horse battery staple 123!");
+
+        Assert.NotNull(result);
+        Assert.Equal("Pending Approval", result.DeniedReason);
+        Assert.Empty(result.AccessToken);
+    }
+
+    [Fact]
+    public async Task LoginAsync_ReturnsDeclinedForRejectedDoctor()
+    {
+        var user = CreateUser("Doctor");
+        var (service, _, _, _) = CreateService(user, doctorApprovalStatus: "Declined");
+
+        var result = await service.LoginAsync(user.Email, "Correct horse battery staple 123!");
+
+        Assert.NotNull(result);
+        Assert.Equal("Registration Declined", result.DeniedReason);
+        Assert.Empty(result.AccessToken);
+    }
+
+    [Fact]
     public async Task LoginAsync_WithMfaReturnsChallengeWithoutAccessToken()
     {
         var user = CreateUser("Patient");
@@ -250,7 +276,8 @@ public sealed class AuthenticationTests
         AuthVersion = 0
     };
 
-    private static (AuthenticationService Service, FakeUserRepository Users, ServiceProvider Dependencies, MfaService Mfa) CreateService(User user)
+    private static (AuthenticationService Service, FakeUserRepository Users, ServiceProvider Dependencies, MfaService Mfa) CreateService(
+        User user, string doctorApprovalStatus = "Active")
     {
         var services = new ServiceCollection();
         services.AddDataProtection();
@@ -258,7 +285,7 @@ public sealed class AuthenticationTests
         services.AddSingleton<IAuthenticationRepository>(provider => provider.GetRequiredService<FakeAuthenticationRepository>());
         var userRepository = new FakeUserRepository(user);
         services.AddSingleton<IAuthenticationUserRepository>(userRepository);
-        services.AddSingleton<IAuthenticationDoctorRepository>(new FakeDoctorRepository());
+        services.AddSingleton<IAuthenticationDoctorRepository>(new FakeDoctorRepository(doctorApprovalStatus));
         services.AddSingleton<FakeEmailSender>();
         services.AddSingleton<IEmailSender>(provider => provider.GetRequiredService<FakeEmailSender>());
         var provider = services.BuildServiceProvider();
@@ -270,7 +297,7 @@ public sealed class AuthenticationTests
             ["Jwt:ExpiryMinutes"] = "60"
         }).Build();
         var mfaService = new MfaService(provider.GetRequiredService<IAuthenticationRepository>(), new TotpService(), provider.GetRequiredService<IDataProtectionProvider>());
-        var service = new AuthenticationService(userRepository, new FakeDoctorRepository(), provider.GetRequiredService<IAuthenticationRepository>(), mfaService, new JwtService(configuration), provider.GetRequiredService<IEmailSender>(), NullLogger<AuthenticationService>.Instance);
+        var service = new AuthenticationService(userRepository, new FakeDoctorRepository(doctorApprovalStatus), provider.GetRequiredService<IAuthenticationRepository>(), mfaService, new JwtService(configuration), provider.GetRequiredService<IEmailSender>(), NullLogger<AuthenticationService>.Instance);
         return (service, userRepository, provider, mfaService);
     }
 
@@ -301,9 +328,9 @@ public sealed class AuthenticationTests
         }
     }
 
-    private sealed class FakeDoctorRepository : IAuthenticationDoctorRepository
+    private sealed class FakeDoctorRepository(string approvalStatus = "Active") : IAuthenticationDoctorRepository
     {
-        public Doctor? GetByUserId(int userId) => new() { UserId = userId, ApprovalStatus = "Active" };
+        public Doctor? GetByUserId(int userId) => new() { UserId = userId, ApprovalStatus = approvalStatus };
     }
 
     private sealed class FakeEmailSender : IEmailSender

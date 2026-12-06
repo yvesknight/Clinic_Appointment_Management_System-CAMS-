@@ -55,7 +55,7 @@ CREATE TABLE Doctors (
     Biography NVARCHAR(2000) NULL,
     ProfilePicturePath NVARCHAR(500) NULL,
     CertificatePath NVARCHAR(500) NULL,
-    ApprovalStatus NVARCHAR(20) NOT NULL DEFAULT ('Pending') CONSTRAINT CK_Doctors_ApprovalStatus CHECK (ApprovalStatus IN ('Pending', 'Active')),
+    ApprovalStatus NVARCHAR(20) NOT NULL DEFAULT ('Pending') CONSTRAINT CK_Doctors_ApprovalStatus CHECK (ApprovalStatus IN ('Pending', 'Active', 'Declined')),
     ApprovalRequestSentAt DATETIME2 NULL
 );
 GO
