@@ -73,11 +73,16 @@ export default function DoctorAppointmentDetail() {
       </div>
 
       {/* Status actions */}
-      {appt.status === 'Confirmed' && (
+      {appt.status === 'Pending' && (
+        <div className="mt-4 d-flex gap-2">
+          <button className="btn btn-primary" onClick={() => updateStatus('Approved')}>Approve</button>
+          <button className="btn btn-outline-danger" onClick={() => updateStatus('Cancelled')}>Cancel</button>
+        </div>
+      )}
+      {appt.status === 'Approved' && (
         <div className="mt-4 d-flex gap-2">
           <button className="btn btn-success" onClick={() => updateStatus('Completed')}>Mark Completed</button>
           <button className="btn btn-outline-danger" onClick={() => updateStatus('Cancelled')}>Cancel</button>
-          <button className="btn btn-outline-warning" onClick={() => updateStatus('NoShow')}>No Show</button>
         </div>
       )}
     </DashboardLayout>

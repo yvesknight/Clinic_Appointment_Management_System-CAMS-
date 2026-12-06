@@ -1,11 +1,10 @@
 const colorMap = {
-  Confirmed:  'primary',
+  Approved:   'primary',
   Completed:  'success',
   Cancelled:  'danger',
   Pending:    'warning',
-  NoShow:     'secondary',
+  Missed:     'secondary',
   Active:     'success',
-  Scheduled:  'info',
 }
 
 export default function StatusBadge({ status }) {

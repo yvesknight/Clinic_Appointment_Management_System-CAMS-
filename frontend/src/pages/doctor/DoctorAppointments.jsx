@@ -72,13 +72,19 @@ export default function DoctorAppointments() {
                               onClick={() => navigate(`/doctor/appointments/${a.appointmentId}`)}>
                               <i className="bi bi-eye" />
                             </button>
-                            {a.status === 'Confirmed' && (
+                            {a.status === 'Pending' && (
+                              <button className="btn btn-sm btn-primary me-1"
+                                onClick={() => updateStatus(a.appointmentId, 'Approved')}>
+                                Approve
+                              </button>
+                            )}
+                            {a.status === 'Approved' && (
                               <button className="btn btn-sm btn-success me-1"
                                 onClick={() => updateStatus(a.appointmentId, 'Completed')}>
                                 Complete
                               </button>
                             )}
-                            {(a.status === 'Confirmed' || a.status === 'Pending') && (
+                            {(a.status === 'Approved' || a.status === 'Pending') && (
                               <button className="btn btn-sm btn-outline-danger"
                                 onClick={() => updateStatus(a.appointmentId, 'Cancelled')}>
                                 Cancel

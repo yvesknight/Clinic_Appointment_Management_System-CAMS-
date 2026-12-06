@@ -13,8 +13,7 @@ const navItems = {
   Doctor: [
     { to: '/doctor/dashboard',     icon: 'bi-speedometer2',  label: 'Dashboard' },
     { to: '/doctor/appointments',  icon: 'bi-calendar-check', label: 'Appointments' },
-    { to: '/doctor/schedules',     icon: 'bi-clock',          label: 'My Schedule' },
-    { to: '/doctor/unavailability',icon: 'bi-calendar-x',     label: 'Unavailability' },
+    { to: '/doctor/schedules',     icon: 'bi-clock',          label: 'My Availability' },
     { to: '/doctor/profile',       icon: 'bi-person-circle',  label: 'Profile' },
   ],
   Patient: [
