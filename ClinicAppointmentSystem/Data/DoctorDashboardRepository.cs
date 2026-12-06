@@ -39,12 +39,15 @@ namespace ClinicAppointmentSystem.Data
                        AND StartAt >= @DayStart AND StartAt < @WeekEnd) AS WeekAppointments,
                     (SELECT COUNT(*) FROM Appointments
                      WHERE DoctorId = @DoctorId
-                       AND Status IN ('Pending', 'Pending Confirmation')) AS PendingConfirmations
+                       AND Status NOT IN ('Completed', 'Cancelled')) AS PendingConfirmations
                 """;
 
             const string appointmentsSql = """
                 SELECT a.AppointmentId, patientUser.FullName AS PatientName,
-                       doctorUser.FullName AS DoctorName, a.StartAt, a.Status
+                       doctorUser.FullName AS DoctorName, a.StartAt,
+                       CASE WHEN a.Status NOT IN ('Completed', 'Cancelled')
+                                 AND a.EndAt <= DATEADD(MINUTE, -30, SYSUTCDATETIME())
+                            THEN 'Missed' ELSE a.Status END AS Status
                 FROM Appointments a
                 INNER JOIN Patients p ON p.PatientId = a.PatientId
                 INNER JOIN Users patientUser ON patientUser.UserId = p.UserId

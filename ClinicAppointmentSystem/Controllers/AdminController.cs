@@ -57,7 +57,7 @@ namespace ClinicAppointmentSystem.Controllers
                 TotalPatients        = _patientRepository.GetCount(),
                 TodaysAppointments   = _appointmentRepository.CountToday(),
                 ActiveDoctors        = _doctorRepository.GetCountByStatus("Active"),
-                PendingAppointments  = _appointmentRepository.CountByStatus("Confirmed"),
+                PendingAppointments  = _appointmentRepository.CountByStatus("Pending"),
                 CompletedThisWeek    = _appointmentRepository.CountByStatusThisWeek("Completed"),
                 CancelledThisWeek    = _appointmentRepository.CountByStatusThisWeek("Cancelled"),
                 NewPatientsThisWeek  = _patientRepository.GetNewThisWeekCount(),

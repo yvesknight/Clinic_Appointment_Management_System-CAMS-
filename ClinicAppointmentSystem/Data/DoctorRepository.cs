@@ -6,6 +6,12 @@ namespace ClinicAppointmentSystem.Data
 {
     public class DoctorRepository : IAuthenticationDoctorRepository
     {
+        // An appointment that hasn't been completed or cancelled, and whose end time was
+        // more than 30 minutes ago, displays as "Missed" without that ever being written
+        // to the row — so a doctor can still mark it Completed afterwards if it actually happened.
+        private const string MissedStatusExpr =
+            "CASE WHEN a.Status NOT IN ('Completed', 'Cancelled') AND a.EndAt <= DATEADD(MINUTE, -30, SYSUTCDATETIME()) THEN 'Missed' ELSE a.Status END";
+
         private readonly string _connectionString;
 
         public DoctorRepository(IConfiguration configuration)
@@ -37,9 +43,9 @@ namespace ClinicAppointmentSystem.Data
         public async Task<IReadOnlyList<DoctorAppointment>> GetAppointmentsAsync(
             string email, string? filter, CancellationToken ct = default)
         {
-            const string sql = """
+            var sql = $"""
                 SELECT a.AppointmentId, patientUser.FullName AS PatientName,
-                       doctorUser.FullName AS DoctorName, a.StartAt, a.Status,
+                       doctorUser.FullName AS DoctorName, a.StartAt, {MissedStatusExpr} AS Status,
                        service.Name AS ServiceName
                 FROM Appointments a
                 INNER JOIN Doctors d ON d.DoctorId = a.DoctorId
@@ -56,7 +62,7 @@ namespace ClinicAppointmentSystem.Data
                        OR (@Filter = 'This Week'
                            AND a.StartAt >= CONVERT(date, GETDATE())
                            AND a.StartAt < DATEADD(day, 7, CONVERT(date, GETDATE())))
-                       OR (@Filter = 'Pending' AND a.Status IN ('Pending', 'Pending Confirmation'))
+                       OR (@Filter = 'Pending' AND a.Status = 'Pending')
                        OR (@Filter = 'Completed' AND a.Status = 'Completed'))
                 ORDER BY a.StartAt
                 """;
@@ -71,10 +77,10 @@ namespace ClinicAppointmentSystem.Data
         public async Task<DoctorAppointmentDetails?> GetAppointmentAsync(
             string email, int appointmentId, CancellationToken ct = default)
         {
-            const string sql = """
+            var sql = $"""
                 SELECT a.AppointmentId, patientUser.FullName AS PatientName,
                        patientUser.Email AS PatientEmail, patientUser.PhoneNumber AS PatientPhone,
-                       service.Name AS ServiceName, a.StartAt, a.EndAt, a.Status
+                       service.Name AS ServiceName, a.StartAt, a.EndAt, {MissedStatusExpr} AS Status
                 FROM Appointments a
                 INNER JOIN Doctors d ON d.DoctorId = a.DoctorId
                 INNER JOIN Users doctorUser ON doctorUser.UserId = d.UserId
@@ -101,6 +107,8 @@ namespace ClinicAppointmentSystem.Data
                 INNER JOIN Doctors d ON d.DoctorId = a.DoctorId
                 INNER JOIN Users u ON u.UserId = d.UserId
                 WHERE a.AppointmentId = @AppointmentId AND u.Email = @Email
+                  AND a.Status NOT IN ('Completed', 'Cancelled')
+                  AND (@Status <> 'Approved' OR a.Status = 'Pending')
                 """;
             await using var connection = CreateConnection();
             var count = await connection.ExecuteAsync(new CommandDefinition(
@@ -116,7 +124,8 @@ namespace ClinicAppointmentSystem.Data
             const string sql = """
                 SELECT d.DoctorId, u.UserId, u.FullName, u.Email, u.PhoneNumber,
                        d.SpecializationId, s.Name AS Specialization, d.LicenseNumber,
-                       d.Qualifications, d.YearsOfExperience, d.Biography AS Bio
+                       d.Qualifications, d.YearsOfExperience, d.Biography AS Bio,
+                       d.ProfilePicturePath
                 FROM Doctors d
                 INNER JOIN Users u ON u.UserId = d.UserId
                 LEFT JOIN Specializations s ON s.SpecializationId = d.SpecializationId
@@ -167,6 +176,34 @@ namespace ClinicAppointmentSystem.Data
                 profile.Bio
             }, cancellationToken: ct));
             return affected >= 2;
+        }
+
+        /// <summary>
+        /// Updates the current doctor's profile picture and returns the previous picture's
+        /// relative path (if any), so the caller can delete the now-orphaned file.
+        /// </summary>
+        public async Task<string?> UpdateProfilePictureAsync(
+            string email, string newPicturePath, CancellationToken ct = default)
+        {
+            const string selectSql = """
+                SELECT d.ProfilePicturePath
+                FROM Doctors d
+                INNER JOIN Users u ON u.UserId = d.UserId
+                WHERE u.Email = @Email AND u.Role = 'Doctor'
+                """;
+            const string updateSql = """
+                UPDATE d
+                SET d.ProfilePicturePath = @NewPicturePath
+                FROM Doctors d
+                INNER JOIN Users u ON u.UserId = d.UserId
+                WHERE u.Email = @Email AND u.Role = 'Doctor'
+                """;
+            await using var connection = CreateConnection();
+            var previousPath = await connection.QuerySingleOrDefaultAsync<string?>(
+                new CommandDefinition(selectSql, new { Email = email }, cancellationToken: ct));
+            await connection.ExecuteAsync(new CommandDefinition(
+                updateSql, new { Email = email, NewPicturePath = newPicturePath }, cancellationToken: ct));
+            return previousPath;
         }
 
         // ── Specialization options ───────────────────────────────────────────

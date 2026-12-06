@@ -43,6 +43,7 @@ namespace ClinicAppointmentSystem.Models
         public string? Qualifications { get; set; }
         public int YearsOfExperience { get; set; }
         public string? Bio { get; set; }
+        public string? ProfilePicturePath { get; set; }
     }
 
     public class SpecializationOption
@@ -65,5 +66,11 @@ namespace ClinicAppointmentSystem.Models
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }
         public bool IsActive { get; set; }
+    }
+
+    public class DoctorAvailabilityData
+    {
+        public List<DoctorSchedule> Schedules { get; set; } = [];
+        public List<DoctorUnavailability> Unavailability { get; set; } = [];
     }
 }
