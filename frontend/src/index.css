@@ -264,3 +264,22 @@ body {
 .badge-cancelled  { background-color: #dc3545; }
 .badge-pending    { background-color: #ffc107; color: #000; }
 .badge-noshow     { background-color: #6c757d; }
+
+/* ── Details card overlay ──────────────────────────────────────────── */
+.card-overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(10, 20, 25, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 1050;
+}
+
+.card-overlay {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+}

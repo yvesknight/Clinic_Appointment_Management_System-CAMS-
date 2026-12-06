@@ -53,8 +53,24 @@ public sealed class AuthenticationService
             return null;
         }
 
-        if (!PasswordHasher.VerifyPassword(password, user.PasswordHash) || !IsEligibleForLogin(user))
+        if (!PasswordHasher.VerifyPassword(password, user.PasswordHash))
             return null;
+
+        if (!user.IsActive || user.Role is not ("SuperAdmin" or "Admin" or "Doctor" or "Patient"))
+            return null;
+
+        if (user.Role == "Doctor")
+        {
+            var doctor = _doctorRepository.GetByUserId(user.UserId);
+            if (doctor is null)
+                return null;
+
+            if (doctor.ApprovalStatus == "Pending")
+                return new LoginResponse { DeniedReason = "Pending Approval" };
+
+            if (doctor.ApprovalStatus == "Declined")
+                return new LoginResponse { DeniedReason = "Registration Declined" };
+        }
 
         if (user.MfaEnabled)
         {

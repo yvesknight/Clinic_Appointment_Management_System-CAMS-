@@ -2,8 +2,10 @@
 import api from './api'
 
 export const authService = {
+  // No session exists yet at this point, so a 401 here (wrong credentials, or a doctor
+  // account that is pending/declined) must not trigger the "session expired" redirect.
   login: (email, password) =>
-    api.post('/auth/login', { email, password }),
+    api.post('/auth/login', { email, password }, { skipAuthRedirect: true }),
 
   verifyMfa: (challenge) =>
     api.post('/auth/mfa/verify', challenge),

@@ -92,6 +92,18 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ_Doctors_LicenseNumber'
     CREATE UNIQUE INDEX UQ_Doctors_LicenseNumber ON Doctors(LicenseNumber) WHERE LicenseNumber IS NOT NULL;
 GO
 
+-- Doctor approval workflow now supports a Declined status (SuperAdmin can reject a registration).
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('Doctors') AND definition LIKE '%ApprovalStatus%' AND definition NOT LIKE '%''Declined''%')
+BEGIN
+    DECLARE @approvalConstraint NVARCHAR(200) = (
+        SELECT TOP (1) name
+        FROM sys.check_constraints
+        WHERE parent_object_id = OBJECT_ID('Doctors') AND definition LIKE '%ApprovalStatus%' AND definition NOT LIKE '%''Declined''%');
+    EXEC('ALTER TABLE Doctors DROP CONSTRAINT ' + @approvalConstraint);
+    ALTER TABLE Doctors ADD CONSTRAINT CK_Doctors_ApprovalStatus CHECK (ApprovalStatus IN ('Pending', 'Active', 'Declined'));
+END
+GO
+
 IF OBJECT_ID('Payments') IS NULL
 BEGIN
     CREATE TABLE Payments (

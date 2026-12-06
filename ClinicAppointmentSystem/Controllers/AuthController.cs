@@ -52,9 +52,13 @@ namespace ClinicAppointmentSystem.Controllers
         public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
         {
             var result = await _authenticationService.LoginAsync(request.Email, request.Password, cancellationToken);
-            return result is null
-                ? Unauthorized(new { error = "Invalid email or password." })
-                : Ok(result);
+            if (result is null)
+                return Unauthorized(new { error = "Invalid email or password." });
+
+            if (result.DeniedReason is not null)
+                return Unauthorized(new { error = result.DeniedReason });
+
+            return Ok(result);
         }
 
         [HttpPost("mfa/verify")]
