@@ -455,7 +455,8 @@ namespace ClinicAppointmentSystem.Data
                 SELECT d.DoctorId, d.UserId, u.FullName, u.Email, u.PhoneNumber,
                        d.SpecializationId, s.Name,
                        d.LicenseNumber, d.Biography, d.ProfilePicturePath, d.CertificatePath,
-                       d.ApprovalStatus, d.ApprovalRequestSentAt, u.CreatedAt
+                       d.ApprovalStatus, d.ApprovalRequestSentAt, u.CreatedAt,
+                       d.Qualifications, d.YearsOfExperience
                 FROM Doctors d
                 JOIN Users u ON u.UserId = d.UserId
                 LEFT JOIN Specializations s ON s.SpecializationId = d.SpecializationId
@@ -488,7 +489,9 @@ namespace ClinicAppointmentSystem.Data
                     CertificatePath    = r.IsDBNull(10) ? null : r.GetString(10),
                     ApprovalStatus     = r.GetString(11),
                     ApprovalRequestSentAt = r.IsDBNull(12) ? null : r.GetDateTime(12),
-                    CreatedAt          = r.GetDateTime(13)
+                    CreatedAt          = r.GetDateTime(13),
+                    Qualifications     = r.IsDBNull(14) ? null : r.GetString(14),
+                    YearsOfExperience  = r.GetInt32(15)
                 });
             }
             return results;
