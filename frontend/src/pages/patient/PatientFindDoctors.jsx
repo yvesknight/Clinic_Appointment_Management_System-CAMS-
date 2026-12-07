@@ -4,6 +4,7 @@ import DashboardLayout from '../../components/shared/DashboardLayout'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import { patientService } from '../../services/patientService'
 import { catalogService } from '../../services/catalogService'
+import { resolveAssetUrl } from '../../services/api'
 
 const findDoctorsStyles = `
   .micro-label {
@@ -60,11 +61,13 @@ const findDoctorsStyles = `
     border: 1px solid #eef0f4;
     border-radius: 14px;
     padding: 1.25rem;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
   }
   .doctor-card:hover {
     border-color: #cbd5e1;
     transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
   }
   .doctor-avatar {
     width: 46px;
@@ -78,6 +81,80 @@ const findDoctorsStyles = `
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    overflow: hidden;
+  }
+  .doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .doctor-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(10, 20, 25, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    z-index: 1050;
+  }
+  .doctor-modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.25);
+  }
+  .doctor-modal-photo {
+    width: 96px;
+    height: 96px;
+    border-radius: 16px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background-color: #eff6ff;
+  }
+  .doctor-modal-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 16px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    font-weight: 700;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .doctor-modal-section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    margin-bottom: 0.35rem;
+  }
+  .doctor-modal-section-body {
+    font-size: 0.9rem;
+    color: #334155;
+    line-height: 1.55;
+    white-space: pre-line;
+  }
+  .btn-cancel-outline {
+    background-color: #ffffff;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.55rem 1rem;
+    transition: background-color 0.15s ease;
+  }
+  .btn-cancel-outline:hover {
+    background-color: #f8fafc;
+    color: #0f172a;
   }
   .spec-tag {
     display: inline-block;
@@ -112,6 +189,7 @@ export default function PatientFindDoctors() {
   const [search, setSearch]         = useState('')
   const [specId, setSpecId]         = useState('')
   const [loading, setLoading]       = useState(false)
+  const [selectedDoctor, setSelectedDoctor] = useState(null)
 
   useEffect(() => {
     catalogService.getSpecializations().then((r) => setSpecs(r.data))
@@ -138,6 +216,21 @@ export default function PatientFindDoctors() {
     setSearch('')
     setSpecId('')
     load('', '')
+  }
+
+  function goToBooking(doctorId) {
+    navigate(`/patient/book?doctorId=${doctorId}`)
+  }
+
+  function getInitials(fullName) {
+    return (
+      fullName
+        ?.split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || 'DR'
+    )
   }
 
   return (
@@ -243,19 +336,22 @@ export default function PatientFindDoctors() {
       ) : (
         <div className="row g-3">
           {doctors.map((d) => {
-            const initials =
-              d.fullName
-                ?.split(' ')
-                .map((n) => n[0])
-                .join('')
-                .slice(0, 2)
-                .toUpperCase() || 'DR'
+            const initials = getInitials(d.fullName)
 
             return (
               <div key={d.doctorId} className="col-md-6 col-xl-4">
-                <div className="doctor-card h-100 d-flex flex-column justify-content-between">
+                <div
+                  className="doctor-card h-100 d-flex flex-column justify-content-between"
+                  onClick={() => setSelectedDoctor(d)}
+                >
                   <div className="d-flex align-items-start gap-3 mb-4">
-                    <div className="doctor-avatar">{initials}</div>
+                    <div className="doctor-avatar">
+                      {d.profilePicturePath ? (
+                        <img src={resolveAssetUrl(d.profilePicturePath)} alt={`Dr. ${d.fullName}`} />
+                      ) : (
+                        initials
+                      )}
+                    </div>
                     <div className="overflow-hidden">
                       <h6 className="fw-bold text-dark mb-1 text-truncate">
                         Dr. {d.fullName}
@@ -277,7 +373,10 @@ export default function PatientFindDoctors() {
                     <button
                       type="button"
                       className="btn-book-minimal"
-                      onClick={() => navigate(`/patient/book?doctorId=${d.doctorId}`)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        goToBooking(d.doctorId)
+                      }}
                     >
                       Book <i className="bi bi-arrow-right ms-1" />
                     </button>
@@ -286,6 +385,91 @@ export default function PatientFindDoctors() {
               </div>
             )
           })}
+        </div>
+      )}
+
+      {/* Doctor Details Modal */}
+      {selectedDoctor && (
+        <div
+          className="doctor-modal-backdrop"
+          onClick={() => setSelectedDoctor(null)}
+        >
+          <div
+            className="doctor-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-4">
+              <div className="d-flex align-items-start gap-3 mb-4">
+                {selectedDoctor.profilePicturePath ? (
+                  <img
+                    src={resolveAssetUrl(selectedDoctor.profilePicturePath)}
+                    alt={`Dr. ${selectedDoctor.fullName}`}
+                    className="doctor-modal-photo"
+                  />
+                ) : (
+                  <div className="doctor-modal-avatar">
+                    {getInitials(selectedDoctor.fullName)}
+                  </div>
+                )}
+
+                <div className="overflow-hidden flex-grow-1">
+                  <h5 className="fw-bold text-dark mb-1">
+                    Dr. {selectedDoctor.fullName}
+                  </h5>
+                  <span className="spec-tag">
+                    {selectedDoctor.specializationName ?? 'General Practice'}
+                  </span>
+                  <div className="text-muted mt-2" style={{ fontSize: '0.78rem' }}>
+                    <i className="bi bi-dot text-success fs-5 align-middle" />
+                    Accepting bookings
+                  </div>
+                </div>
+              </div>
+
+              <div className="row g-3 mb-3">
+                <div className="col-6">
+                  <div className="doctor-modal-section-label">Experience</div>
+                  <div className="doctor-modal-section-body">
+                    {selectedDoctor.yearsOfExperience
+                      ? `${selectedDoctor.yearsOfExperience} ${
+                          selectedDoctor.yearsOfExperience === 1 ? 'year' : 'years'
+                        }`
+                      : 'Not specified'}
+                  </div>
+                </div>
+                <div className="col-6">
+                  <div className="doctor-modal-section-label">Qualifications</div>
+                  <div className="doctor-modal-section-body">
+                    {selectedDoctor.qualifications || 'Not specified'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <div className="doctor-modal-section-label">About</div>
+                <div className="doctor-modal-section-body">
+                  {selectedDoctor.biography || 'This doctor has not added a biography yet.'}
+                </div>
+              </div>
+
+              <div className="d-flex align-items-center gap-2">
+                <button
+                  type="button"
+                  className="btn-cancel-outline flex-grow-1"
+                  onClick={() => setSelectedDoctor(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn-book-minimal flex-grow-1"
+                  onClick={() => goToBooking(selectedDoctor.doctorId)}
+                >
+                  Book <i className="bi bi-arrow-right ms-1" />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </DashboardLayout>
