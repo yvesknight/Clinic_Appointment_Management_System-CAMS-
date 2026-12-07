@@ -5,6 +5,7 @@ import LoadingSpinner from '../../components/shared/LoadingSpinner'
 import Alert from '../../components/shared/Alert'
 import { doctorService } from '../../services/doctorService'
 import { catalogService } from '../../services/catalogService'
+import { resolveAssetUrl } from '../../services/api'
 
 const doctorProfileStyles = `
   .micro-label {
@@ -277,7 +278,7 @@ export default function DoctorProfile() {
               <div className="position-relative mb-3">
                 {profile.profilePicturePath ? (
                   <img
-                    src={profile.profilePicturePath}
+                    src={resolveAssetUrl(profile.profilePicturePath)}
                     alt={profile.fullName}
                     className="doctor-avatar-xl"
                   />

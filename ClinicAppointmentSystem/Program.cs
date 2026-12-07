@@ -9,12 +9,21 @@ using ClinicAppointmentSystem.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Render (and similar PaaS hosts) assign a dynamic port via $PORT.
+var port = Environment.GetEnvironmentVariable("PORT");
+
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 // ============================================================
 // 1. CONTROLLERS
@@ -365,6 +374,17 @@ builder.Services.AddScoped<FileUploadService>();
 
 builder.Services.AddHttpContextAccessor();
 
+// Trust the reverse proxy's scheme/IP headers (Render, Railway, etc.
+// terminate TLS at the edge and forward plain HTTP to the container).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // ============================================================
 // 11. BUILD APPLICATION
 // ============================================================
@@ -388,6 +408,8 @@ if (app.Environment.IsDevelopment())
         options.RoutePrefix = "swagger";
     });
 }
+
+app.UseForwardedHeaders();
 
 app.UseHttpsRedirection();
 

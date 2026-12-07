@@ -1,3 +1,5 @@
+import { resolveAssetUrl } from '../../services/api'
+
 function isImage(path) {
   return /\.(png|jpe?g)$/i.test(path ?? '')
 }
@@ -24,7 +26,7 @@ export default function DoctorDetailsCard({ doctor, onClose }) {
 
           {doctor.profilePicturePath && (
             <img
-              src={doctor.profilePicturePath}
+              src={resolveAssetUrl(doctor.profilePicturePath)}
               alt={`${doctor.fullName}'s profile`}
               className="rounded-circle mb-3"
               style={{ width: 80, height: 80, objectFit: 'cover' }}
@@ -67,13 +69,13 @@ export default function DoctorDetailsCard({ doctor, onClose }) {
             <>
               {isImage(doctor.certificatePath) && (
                 <img
-                  src={doctor.certificatePath}
+                  src={resolveAssetUrl(doctor.certificatePath)}
                   alt="Doctor's certificate"
                   className="img-fluid rounded border mb-2"
                 />
               )}
               <a
-                href={doctor.certificatePath}
+                href={resolveAssetUrl(doctor.certificatePath)}
                 download
                 className="btn btn-sm btn-outline-primary d-block"
               >
