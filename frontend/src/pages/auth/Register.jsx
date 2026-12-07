@@ -86,7 +86,7 @@ const splitRegisterStyles = `
   }
   .split-form-inner {
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
   }
   .brand-wordmark {
     font-size: 1.2rem;
@@ -159,7 +159,7 @@ const splitRegisterStyles = `
     padding-right: 0.5rem;
   }
 
-  /* Doctor Profile Box */
+  /* Doctor Verification Box */
   .doctor-inset-box {
     background-color: #f8fafc;
     border: 1px solid #eef0f4;
@@ -177,11 +177,11 @@ const splitRegisterStyles = `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem;
     background-color: #ffffff;
     border: 1px dashed #cbd5e1;
     border-radius: 9px;
-    padding: 0.6rem 0.85rem;
+    padding: 0.58rem 0.75rem;
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -242,11 +242,12 @@ export default function Register() {
     role: 'Patient',
     bio: '',
   })
-  const [profilePicture, setProfilePicture] = useState(null)
-  const [showPassword, setShowPassword]     = useState(false)
-  const [error, setError]                   = useState('')
-  const [success, setSuccess]               = useState('')
-  const [loading, setLoading]               = useState(false)
+  const [profilePicture, setProfilePicture]   = useState(null)
+  const [certificateFile, setCertificateFile] = useState(null)
+  const [showPassword, setShowPassword]       = useState(false)
+  const [error, setError]                     = useState('')
+  const [success, setSuccess]                 = useState('')
+  const [loading, setLoading]                 = useState(false)
 
   function handleChange(e) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -277,6 +278,7 @@ export default function Register() {
     if (form.role === 'Doctor') {
       fd.append('bio', form.bio)
       if (profilePicture) fd.append('profilePicture', profilePicture)
+      if (certificateFile) fd.append('certificateFile', certificateFile)
     }
 
     setLoading(true)
@@ -332,7 +334,7 @@ export default function Register() {
           <h1 className="hero-title mb-4">
             Join
             <br />
-            MediQueue!
+            MediQueue! <span role="img" aria-label="wave">👋</span>
           </h1>
 
           <p className="hero-subtitle mb-0">
@@ -528,48 +530,80 @@ export default function Register() {
               </div>
             )}
 
-            {/* Doctor-Only Profile Section */}
+            {/* Doctor-Only Verification Section */}
             {isDoctor && (
               <div className="doctor-inset-box mb-3">
                 <div className="d-flex align-items-center justify-content-between mb-2">
-                  <span className="micro-label">Practitioner Profile</span>
+                  <span className="micro-label">Practitioner Verification</span>
                   <span className="text-muted" style={{ fontSize: '0.72rem' }}>
                     Required for approval
                   </span>
                 </div>
 
-                {/* Profile Photo Picker */}
-                <div className="mb-2">
-                  <label
-                    htmlFor="doctor-picture"
-                    className={`file-drop-row ${profilePicture ? 'has-file' : ''}`}
-                  >
-                    <div className="d-flex align-items-center gap-2 overflow-hidden">
-                      <i
-                        className={`bi ${
-                          profilePicture
-                            ? 'bi-check-circle-fill text-success'
-                            : 'bi-image text-muted'
-                        }`}
-                      />
-                      <span className="small text-truncate text-dark">
-                        {profilePicture
-                          ? profilePicture.name
-                          : 'Upload profile photo (JPG/PNG) *'}
+                <div className="row g-2 mb-2">
+                  {/* Profile Photo Picker */}
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="doctor-picture"
+                      className={`file-drop-row ${profilePicture ? 'has-file' : ''}`}
+                    >
+                      <div className="d-flex align-items-center gap-2 overflow-hidden">
+                        <i
+                          className={`bi ${
+                            profilePicture
+                              ? 'bi-check-circle-fill text-success'
+                              : 'bi-image text-muted'
+                          }`}
+                        />
+                        <span className="small text-truncate text-dark">
+                          {profilePicture ? profilePicture.name : 'Photo (JPG/PNG) *'}
+                        </span>
+                      </div>
+                      <span className="text-primary fw-semibold" style={{ fontSize: '0.74rem' }}>
+                        Browse
                       </span>
-                    </div>
-                    <span className="text-primary fw-semibold" style={{ fontSize: '0.75rem' }}>
-                      Browse
-                    </span>
-                  </label>
-                  <input
-                    id="doctor-picture"
-                    type="file"
-                    className="d-none"
-                    accept=".jpg,.jpeg,.png"
-                    onChange={(e) => setProfilePicture(e.target.files[0])}
-                    required
-                  />
+                    </label>
+                    <input
+                      id="doctor-picture"
+                      type="file"
+                      className="d-none"
+                      accept=".jpg,.jpeg,.png"
+                      onChange={(e) => setProfilePicture(e.target.files[0])}
+                      required
+                    />
+                  </div>
+
+                  {/* Medical Certificate Picker */}
+                  <div className="col-sm-6">
+                    <label
+                      htmlFor="doctor-certificate"
+                      className={`file-drop-row ${certificateFile ? 'has-file' : ''}`}
+                    >
+                      <div className="d-flex align-items-center gap-2 overflow-hidden">
+                        <i
+                          className={`bi ${
+                            certificateFile
+                              ? 'bi-check-circle-fill text-success'
+                              : 'bi-file-earmark-medical text-muted'
+                          }`}
+                        />
+                        <span className="small text-truncate text-dark">
+                          {certificateFile ? certificateFile.name : 'License (PDF/IMG) *'}
+                        </span>
+                      </div>
+                      <span className="text-primary fw-semibold" style={{ fontSize: '0.74rem' }}>
+                        Browse
+                      </span>
+                    </label>
+                    <input
+                      id="doctor-certificate"
+                      type="file"
+                      className="d-none"
+                      accept=".jpg,.jpeg,.png,.pdf"
+                      onChange={(e) => setCertificateFile(e.target.files[0])}
+                      required
+                    />
+                  </div>
                 </div>
 
                 {/* Short Bio */}
