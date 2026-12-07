@@ -64,5 +64,22 @@ namespace ClinicAppointmentSystem.Data
             }, cancellationToken: ct));
             return affected == 1;
         }
+
+        /// <summary>Removes an unavailability period, but only when it belongs to this doctor.</summary>
+        public async Task<bool> DeleteAsync(
+            string email, int unavailabilityId, CancellationToken ct = default)
+        {
+            const string sql = """
+                DELETE u
+                FROM DoctorUnavailability u
+                INNER JOIN Doctors d ON d.DoctorId = u.DoctorId
+                INNER JOIN Users account ON account.UserId = d.UserId
+                WHERE u.UnavailabilityId = @UnavailabilityId AND account.Email = @Email
+                """;
+            await using var connection = CreateConnection();
+            var affected = await connection.ExecuteAsync(new CommandDefinition(sql,
+                new { Email = email, UnavailabilityId = unavailabilityId }, cancellationToken: ct));
+            return affected == 1;
+        }
     }
 }

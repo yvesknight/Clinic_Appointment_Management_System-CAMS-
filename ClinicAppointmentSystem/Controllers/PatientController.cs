@@ -89,19 +89,30 @@ namespace ClinicAppointmentSystem.Controllers
             if (request.StartAt < DateTime.UtcNow)
                 return BadRequest(new { error = "Cannot book an appointment in the past." });
 
-            var email         = User.GetEmail();
-            var appointmentId = _dashboardRepository.Book(
+            var email = User.GetEmail();
+            var (appointmentId, error) = _dashboardRepository.Book(
                 email, request.DoctorId, request.ServiceId, request.StartAt, request.EndAt);
 
             if (appointmentId is null)
-                return Conflict(new { error = "The selected time slot is not available. Please choose another." });
+                return Conflict(new { error = error ?? "The selected time slot is not available. Please choose another." });
 
             // Notify the doctor about the new booking
             _notificationRepository.NotifyRole("Doctor",
                 "New appointment booked",
                 $"A patient has booked an appointment on {request.StartAt:dd MMM yyyy HH:mm}.");
 
-            return Ok(new { appointmentId, message = "Appointment booked successfully." });
+            return Ok(new { appointmentId, message = "Appointment request sent. The doctor still needs to approve it." });
+        }
+
+        // ── GET /api/patient/doctors/{doctorId}/availability ────────────────
+        /// <summary>
+        /// Returns a doctor's active weekly schedule and upcoming unavailability
+        /// periods, so the booking form can restrict date/time selection.
+        /// </summary>
+        [HttpGet("doctors/{doctorId:int}/availability")]
+        public IActionResult GetDoctorAvailability(int doctorId)
+        {
+            return Ok(_dashboardRepository.GetDoctorAvailability(doctorId));
         }
 
         // ── PUT /api/patient/appointments/{id}/reschedule ────────────────────
@@ -120,15 +131,12 @@ namespace ClinicAppointmentSystem.Controllers
             if (request.NewStartAt < DateTime.UtcNow)
                 return BadRequest(new { error = "Cannot reschedule to a time in the past." });
 
-            var email   = User.GetEmail();
-            var success = _dashboardRepository.Reschedule(
+            var email = User.GetEmail();
+            var (success, error) = _dashboardRepository.Reschedule(
                 email, id, request.NewStartAt, request.NewEndAt);
 
             if (!success)
-                return Conflict(new
-                {
-                    error = "Reschedule failed. The appointment was not found, cannot be rescheduled in its current status, or the new slot is already taken."
-                });
+                return Conflict(new { error = error ?? "Reschedule failed. Please try again." });
 
             return Ok(new { message = "Appointment rescheduled successfully." });
         }

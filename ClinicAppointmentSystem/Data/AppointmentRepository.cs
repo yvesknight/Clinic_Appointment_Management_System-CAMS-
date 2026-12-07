@@ -48,7 +48,10 @@ namespace ClinicAppointmentSystem.Data
             var results = new List<DashboardAppointment>();
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(@"
-                SELECT a.AppointmentId, pu.FullName, du.FullName, a.StartAt, a.Status
+                SELECT a.AppointmentId, pu.FullName, du.FullName, a.StartAt,
+                       CASE WHEN a.Status NOT IN ('Completed', 'Cancelled')
+                                 AND a.EndAt <= DATEADD(MINUTE, -30, SYSUTCDATETIME())
+                            THEN 'Missed' ELSE a.Status END AS Status
                 FROM Appointments a
                 JOIN Patients p  ON p.PatientId = a.PatientId
                 JOIN Users pu    ON pu.UserId   = p.UserId

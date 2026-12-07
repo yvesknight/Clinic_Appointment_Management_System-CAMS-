@@ -37,12 +37,13 @@ namespace ClinicAppointmentSystem.Models
         public string LastName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string? Phone { get; set; }
-        public int SpecializationId { get; set; }
-        public string Specialization { get; set; } = string.Empty;
+        public int? SpecializationId { get; set; }
+        public string? Specialization { get; set; }
         public string LicenseNumber { get; set; } = string.Empty;
         public string? Qualifications { get; set; }
         public int YearsOfExperience { get; set; }
         public string? Bio { get; set; }
+        public string? ProfilePicturePath { get; set; }
     }
 
     public class SpecializationOption
@@ -65,5 +66,11 @@ namespace ClinicAppointmentSystem.Models
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }
         public bool IsActive { get; set; }
+    }
+
+    public class DoctorAvailabilityData
+    {
+        public List<DoctorSchedule> Schedules { get; set; } = [];
+        public List<DoctorUnavailability> Unavailability { get; set; } = [];
     }
 }

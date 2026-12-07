@@ -57,7 +57,7 @@ export default function PatientAppointments() {
                         <td>{new Date(a.startAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td>
                         <td><StatusBadge status={a.status} /></td>
                         <td>
-                          {(a.status === 'Confirmed' || a.status === 'Scheduled') && (
+                          {(a.status === 'Approved' || a.status === 'Pending') && (
                             <>
                               <button className="btn btn-sm btn-outline-primary me-1"
                                 onClick={() => navigate(`/patient/appointments/${a.appointmentId}/reschedule`)}>

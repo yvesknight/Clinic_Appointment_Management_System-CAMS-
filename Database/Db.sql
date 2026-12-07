@@ -106,7 +106,7 @@ CREATE TABLE Appointments (
     ConsultationServiceId INT NOT NULL,
     StartAt DATETIME2 NOT NULL,
     EndAt DATETIME2 NOT NULL,
-    Status NVARCHAR(40) NOT NULL DEFAULT ('Confirmed') CONSTRAINT CK_Appointments_Status CHECK (Status IN ('Confirmed', 'Completed', 'Cancelled', 'NoShow')),
+    Status NVARCHAR(40) NOT NULL DEFAULT ('Pending') CONSTRAINT CK_Appointments_Status CHECK (Status IN ('Pending', 'Approved', 'Completed', 'Cancelled', 'Missed')),
     CreatedAt DATETIME2 NOT NULL DEFAULT (SYSUTCDATETIME()),
     UpdatedAt DATETIME2 NULL,
     RowVersion ROWVERSION,

@@ -5,8 +5,8 @@ namespace ClinicAppointmentSystem.DTOs.Doctor
     public class UpdateAppointmentStatusRequest
     {
         [Required]
-        [RegularExpression("^(Confirmed|Completed|Cancelled|NoShow)$",
-            ErrorMessage = "Status must be Confirmed, Completed, Cancelled, or NoShow.")]
+        [RegularExpression("^(Approved|Completed|Cancelled)$",
+            ErrorMessage = "Status must be Approved, Completed, or Cancelled.")]
         public string Status { get; set; } = string.Empty;
     }
 }
