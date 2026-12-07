@@ -19,6 +19,14 @@ export const doctorService = {
   updateProfile: (data) =>
     api.put('/doctor/profile', data),
 
+  updateProfilePhoto: (file) => {
+    const formData = new FormData()
+    formData.append('photo', file)
+    return api.put('/doctor/profile/photo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+
   getSchedules: () =>
     api.get('/doctor/schedules'),
 
@@ -30,4 +38,7 @@ export const doctorService = {
 
   addUnavailability: (data) =>
     api.post('/doctor/unavailability', data),
+
+  deleteUnavailability: (id) =>
+    api.delete(`/doctor/unavailability/${id}`),
 }

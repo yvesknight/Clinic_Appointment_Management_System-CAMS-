@@ -104,6 +104,41 @@ BEGIN
 END
 GO
 
+-- Appointment status model: 'Confirmed' -> 'Approved', 'NoShow' -> 'Missed', plus a new
+-- 'Pending' initial state that a doctor must explicitly approve. Drop the old check
+-- constraint (whatever it is currently named) before touching existing data, migrate the
+-- data, then add the new constraint and default.
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('Appointments') AND definition LIKE '%Status%' AND definition NOT LIKE '%''Missed''%')
+BEGIN
+    DECLARE @apptStatusConstraint NVARCHAR(200) = (
+        SELECT TOP (1) name
+        FROM sys.check_constraints
+        WHERE parent_object_id = OBJECT_ID('Appointments') AND definition LIKE '%Status%' AND definition NOT LIKE '%''Missed''%');
+    EXEC('ALTER TABLE Appointments DROP CONSTRAINT ' + @apptStatusConstraint);
+END
+GO
+
+UPDATE Appointments SET Status = 'Approved' WHERE Status = 'Confirmed';
+UPDATE Appointments SET Status = 'Missed' WHERE Status = 'NoShow';
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID('Appointments') AND definition LIKE '%Missed%')
+    ALTER TABLE Appointments ADD CONSTRAINT CK_Appointments_Status CHECK (Status IN ('Pending', 'Approved', 'Completed', 'Cancelled', 'Missed'));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.default_constraints WHERE name = 'DF_Appointments_Status_Pending')
+BEGIN
+    DECLARE @apptStatusDefault NVARCHAR(200) = (
+        SELECT dc.name
+        FROM sys.default_constraints dc
+        JOIN sys.columns c ON c.object_id = dc.parent_object_id AND c.column_id = dc.parent_column_id
+        WHERE dc.parent_object_id = OBJECT_ID('Appointments') AND c.name = 'Status');
+    IF @apptStatusDefault IS NOT NULL
+        EXEC('ALTER TABLE Appointments DROP CONSTRAINT ' + @apptStatusDefault);
+    ALTER TABLE Appointments ADD CONSTRAINT DF_Appointments_Status_Pending DEFAULT ('Pending') FOR Status;
+END
+GO
+
 IF OBJECT_ID('Payments') IS NULL
 BEGIN
     CREATE TABLE Payments (

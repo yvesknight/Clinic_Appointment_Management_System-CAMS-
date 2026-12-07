@@ -29,7 +29,6 @@ import DoctorDashboard        from './pages/doctor/DoctorDashboard'
 import DoctorAppointments     from './pages/doctor/DoctorAppointments'
 import DoctorAppointmentDetail from './pages/doctor/DoctorAppointmentDetail'
 import DoctorSchedules        from './pages/doctor/DoctorSchedules'
-import DoctorUnavailability   from './pages/doctor/DoctorUnavailability'
 import DoctorProfile          from './pages/doctor/DoctorProfile'
 
 // Patient
@@ -109,9 +108,6 @@ export default function App() {
           } />
           <Route path="/doctor/schedules" element={
             <ProtectedRoute role="Doctor"><DoctorSchedules /></ProtectedRoute>
-          } />
-          <Route path="/doctor/unavailability" element={
-            <ProtectedRoute role="Doctor"><DoctorUnavailability /></ProtectedRoute>
           } />
           <Route path="/doctor/profile" element={
             <ProtectedRoute role="Doctor"><DoctorProfile /></ProtectedRoute>

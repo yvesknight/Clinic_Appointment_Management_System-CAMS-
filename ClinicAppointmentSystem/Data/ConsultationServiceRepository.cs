@@ -39,6 +39,19 @@ namespace ClinicAppointmentSystem.Data
             return list;
         }
 
+        public List<ConsultationService> GetActive()
+        {
+            var list = new List<ConsultationService>();
+            using var connection = new SqlConnection(_connectionString);
+            using var command = new SqlCommand(
+                $"SELECT {SelectColumns} FROM ConsultationServices WHERE IsActive = 1 ORDER BY Name", connection);
+
+            connection.Open();
+            using var reader = command.ExecuteReader();
+            while (reader.Read()) list.Add(MapService(reader));
+            return list;
+        }
+
         public ConsultationService? GetById(int id)
         {
             using var connection = new SqlConnection(_connectionString);

@@ -7,6 +7,9 @@ export const patientService = {
   findDoctors: (params) =>
     api.get('/patient/doctors', { params }),
 
+  getDoctorAvailability: (doctorId) =>
+    api.get(`/patient/doctors/${doctorId}/availability`),
+
   getAppointments: () =>
     api.get('/patient/appointments'),
 

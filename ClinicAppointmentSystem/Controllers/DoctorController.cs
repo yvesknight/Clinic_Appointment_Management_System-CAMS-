@@ -2,6 +2,7 @@ using ClinicAppointmentSystem.Data;
 using ClinicAppointmentSystem.DTOs.Doctor;
 using ClinicAppointmentSystem.Helpers;
 using ClinicAppointmentSystem.Models;
+using ClinicAppointmentSystem.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,15 +16,21 @@ namespace ClinicAppointmentSystem.Controllers
         private readonly DoctorDashboardRepository _dashboardRepository;
         private readonly DoctorRepository _doctorRepository;
         private readonly DoctorUnavailabilityRepository _unavailabilityRepository;
+        private readonly FileUploadService _fileUploadService;
+        private readonly IWebHostEnvironment _env;
 
         public DoctorController(
             DoctorDashboardRepository dashboardRepository,
             DoctorRepository doctorRepository,
-            DoctorUnavailabilityRepository unavailabilityRepository)
+            DoctorUnavailabilityRepository unavailabilityRepository,
+            FileUploadService fileUploadService,
+            IWebHostEnvironment env)
         {
             _dashboardRepository      = dashboardRepository;
             _doctorRepository         = doctorRepository;
             _unavailabilityRepository = unavailabilityRepository;
+            _fileUploadService        = fileUploadService;
+            _env                      = env;
         }
 
         // ── GET /api/doctor/dashboard ────────────────────────────────────────
@@ -69,7 +76,7 @@ namespace ClinicAppointmentSystem.Controllers
 
             var email   = User.GetEmail();
             var updated = await _doctorRepository.UpdateAppointmentStatusAsync(email, id, request.Status, ct);
-            if (!updated) return NotFound(new { error = "Appointment not found or does not belong to you." });
+            if (!updated) return NotFound(new { error = "Appointment not found, not yours, or that status change isn't valid from its current state." });
 
             return Ok(new { message = $"Appointment status updated to '{request.Status}'." });
         }
@@ -115,6 +122,29 @@ namespace ClinicAppointmentSystem.Controllers
             if (!success) return StatusCode(500, new { error = "Profile update failed." });
 
             return Ok(new { message = "Profile updated successfully." });
+        }
+
+        // ── PUT /api/doctor/profile/photo ─────────────────────────────────────
+        /// <summary>Uploads and sets the current doctor's profile photo.</summary>
+        [HttpPut("profile/photo")]
+        [RequestSizeLimit(10_000_000)]
+        public async Task<IActionResult> UpdateProfilePhoto(IFormFile? photo, CancellationToken ct)
+        {
+            if (photo is null) return BadRequest(new { error = "No photo was provided." });
+
+            var (path, error) = _fileUploadService.TrySaveImage(photo);
+            if (path is null) return BadRequest(new { error });
+
+            var email = User.GetEmail();
+            var previousPath = await _doctorRepository.UpdateProfilePictureAsync(email, path, ct);
+
+            if (!string.IsNullOrWhiteSpace(previousPath))
+            {
+                var fullPath = Path.Combine(_env.WebRootPath, previousPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                try { if (System.IO.File.Exists(fullPath)) System.IO.File.Delete(fullPath); } catch (IOException) { /* best-effort cleanup */ }
+            }
+
+            return Ok(new { profilePicturePath = path, message = "Profile photo updated." });
         }
 
         // ── GET /api/doctor/schedules ─────────────────────────────────────────
@@ -188,6 +218,18 @@ namespace ClinicAppointmentSystem.Controllers
                 return Conflict(new { error = "This period overlaps with an existing unavailability entry." });
 
             return Ok(new { message = "Unavailability period added." });
+        }
+
+        // ── DELETE /api/doctor/unavailability/{id} ────────────────────────────
+        /// <summary>Removes one of the current doctor's unavailability periods.</summary>
+        [HttpDelete("unavailability/{id:int}")]
+        public async Task<IActionResult> DeleteUnavailability(int id, CancellationToken ct)
+        {
+            var email  = User.GetEmail();
+            var removed = await _unavailabilityRepository.DeleteAsync(email, id, ct);
+            if (!removed) return NotFound(new { error = "Unavailability period not found." });
+
+            return Ok(new { message = "Unavailability period removed." });
         }
     }
 }

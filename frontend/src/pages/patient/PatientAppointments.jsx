@@ -201,26 +201,7 @@ export default function PatientAppointments() {
                         {/* date and time on separate lines, a "Today" or "Tomorrow" pill, and the
                             UTC fix from parseApiDate. A missing or invalid date shows a dash instead of "Invalid Date". */}
                         <td>
-                          {start ? (
-                            <>
-                              <div className="fw-semibold">
-                                {start.toLocaleDateString([], { dateStyle: 'medium' })}
-                                {label && (
-                                  <span className="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-medium ms-2">
-                                    {label}
-                                  </span>
-                                )}
-                              </div>
-                              <small className="text-muted">{start.toLocaleTimeString([], { timeStyle: 'short' })}</small>
-                            </>
-                          ) : '—'}
-                        </td>
-
-                        <td><StatusBadge status={a.status} /></td>
-
-                        {/* right-aligned and never wraps, so the two buttons stay on one line. */}
-                        <td className="text-end text-nowrap">
-                          {canChange && (
+                          {(a.status === 'Approved' || a.status === 'Pending') && (
                             <>
                               {/* aria-label says which appointment the button belongs to,
                                   because a screen reader would otherwise read "Reschedule" for every row. */}
