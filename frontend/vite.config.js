@@ -8,13 +8,13 @@ export default defineConfig({
     proxy: {
       // Forward all /api calls to the ASP.NET Core backend during development
       '/api': {
-        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:5223',
+        target: process.env.VITE_API_PROXY_TARGET || 'https://localhost:7075',
         changeOrigin: true,
         secure: false,
       },
       // Doctor profile pictures and certificates are served as static files by the API.
       '/uploads': {
-        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:5223',
+        target: process.env.VITE_API_PROXY_TARGET || 'https://localhost:7075',
         changeOrigin: true,
         secure: false,
       },
