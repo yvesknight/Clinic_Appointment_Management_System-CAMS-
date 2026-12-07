@@ -111,20 +111,22 @@ namespace ClinicAppointmentSystem.Data
 
         // ── Profile ──────────────────────────────────────────────────────────
 
-        public async Task<DoctorProfileData?> GetProfileAsync(string email, CancellationToken ct = default)
+        public async Task<DoctorProfileData?> GetProfileAsync(int userId, CancellationToken ct = default)
         {
             const string sql = """
-                SELECT d.DoctorId, u.UserId, u.FullName, u.Email, u.PhoneNumber,
-                       d.SpecializationId, s.Name AS Specialization, d.LicenseNumber,
-                       d.Qualifications, d.YearsOfExperience, d.Biography AS Bio
+                SELECT d.DoctorId, u.UserId, u.FullName, u.Email, u.PhoneNumber AS Phone,
+                       u.DateOfBirth, u.Gender, u.IsActive, d.ApprovalStatus,
+                       d.ProfilePicturePath, d.SpecializationId, s.Name AS Specialization,
+                       d.LicenseNumber, d.Qualifications, d.YearsOfExperience,
+                       d.Biography AS Bio
                 FROM Doctors d
                 INNER JOIN Users u ON u.UserId = d.UserId
-                INNER JOIN Specializations s ON s.SpecializationId = d.SpecializationId
-                WHERE u.Email = @Email AND u.Role = 'Doctor'
+                LEFT JOIN Specializations s ON s.SpecializationId = d.SpecializationId
+                WHERE u.UserId = @UserId AND u.Role = 'Doctor'
                 """;
             await using var connection = CreateConnection();
             var profile = await connection.QuerySingleOrDefaultAsync<DoctorProfileData>(
-                new CommandDefinition(sql, new { Email = email }, cancellationToken: ct));
+                new CommandDefinition(sql, new { UserId = userId }, cancellationToken: ct));
             if (profile is not null)
             {
                 var names = profile.FullName.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
@@ -135,38 +137,75 @@ namespace ClinicAppointmentSystem.Data
         }
 
         public async Task<bool> UpdateProfileAsync(
-            string email, DoctorProfileData profile, CancellationToken ct = default)
+            int userId, DoctorProfileData profile, CancellationToken ct = default)
         {
-            const string sql = """
-                UPDATE u
-                SET FullName = @FullName, Email = @NewEmail, PhoneNumber = @PhoneNumber
-                FROM Users u
-                INNER JOIN Doctors d ON d.UserId = u.UserId
-                WHERE u.Email = @CurrentEmail;
-
+            const string updateUserSql = """
+                UPDATE Users
+                SET FullName = @FullName, PhoneNumber = @PhoneNumber,
+                    Gender = @Gender, DateOfBirth = @DateOfBirth
+                WHERE UserId = @UserId AND Role = 'Doctor';
+                """;
+            const string updateDoctorSql = """
                 UPDATE Doctors
                 SET SpecializationId   = @SpecializationId,
                     LicenseNumber      = @LicenseNumber,
                     Qualifications     = @Qualifications,
                     YearsOfExperience  = @YearsOfExperience,
                     Biography          = @Bio
-                WHERE DoctorId = @DoctorId;
+                WHERE UserId = @UserId;
                 """;
             await using var connection = CreateConnection();
-            var affected = await connection.ExecuteAsync(new CommandDefinition(sql, new
+            await connection.OpenAsync(ct);
+            await using var transaction = await connection.BeginTransactionAsync(ct);
+
+            var parameters = new
             {
-                CurrentEmail      = email,
+                UserId = userId,
                 profile.FullName,
-                NewEmail          = profile.Email,
-                PhoneNumber       = profile.Phone,
-                profile.DoctorId,
+                PhoneNumber = profile.Phone,
+                profile.Gender,
+                profile.DateOfBirth,
                 profile.SpecializationId,
                 profile.LicenseNumber,
                 profile.Qualifications,
                 profile.YearsOfExperience,
                 profile.Bio
+            };
+
+            var userUpdated = await connection.ExecuteAsync(new CommandDefinition(
+                updateUserSql, parameters, transaction, cancellationToken: ct));
+            var doctorUpdated = userUpdated == 1
+                ? await connection.ExecuteAsync(new CommandDefinition(
+                    updateDoctorSql, parameters, transaction, cancellationToken: ct))
+                : 0;
+
+            if (userUpdated != 1 || doctorUpdated != 1)
+            {
+                await transaction.RollbackAsync(ct);
+                return false;
+            }
+
+            await transaction.CommitAsync(ct);
+            return true;
+        }
+
+        public async Task<bool> UpdateProfilePictureAsync(
+            int userId, string profilePicturePath, CancellationToken ct = default)
+        {
+            const string sql = """
+                UPDATE d
+                SET ProfilePicturePath = @ProfilePicturePath
+                FROM Doctors d
+                INNER JOIN Users u ON u.UserId = d.UserId
+                WHERE u.UserId = @UserId AND u.Role = 'Doctor';
+                """;
+            await using var connection = CreateConnection();
+            var affected = await connection.ExecuteAsync(new CommandDefinition(sql, new
+            {
+                UserId = userId,
+                ProfilePicturePath = profilePicturePath
             }, cancellationToken: ct));
-            return affected >= 2;
+            return affected == 1;
         }
 
         // ── Specialization options ───────────────────────────────────────────

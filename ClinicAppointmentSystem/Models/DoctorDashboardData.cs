@@ -37,9 +37,14 @@ namespace ClinicAppointmentSystem.Models
         public string LastName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string? Phone { get; set; }
-        public int SpecializationId { get; set; }
-        public string Specialization { get; set; } = string.Empty;
-        public string LicenseNumber { get; set; } = string.Empty;
+        public DateTime? DateOfBirth { get; set; }
+        public string? Gender { get; set; }
+        public bool IsActive { get; set; }
+        public string ApprovalStatus { get; set; } = string.Empty;
+        public string? ProfilePicturePath { get; set; }
+        public int? SpecializationId { get; set; }
+        public string? Specialization { get; set; }
+        public string? LicenseNumber { get; set; }
         public string? Qualifications { get; set; }
         public int YearsOfExperience { get; set; }
         public string? Bio { get; set; }
