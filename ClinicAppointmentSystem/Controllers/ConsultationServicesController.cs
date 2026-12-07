@@ -17,6 +17,13 @@ namespace ClinicAppointmentSystem.Controllers
             _serviceRepository = serviceRepository;
         }
 
+        [HttpGet("~/api/public/consultation-services")]
+        [AllowAnonymous]
+        public IActionResult GetPublicActive()
+        {
+            return Ok(_serviceRepository.GetActive());
+        }
+
         // ── GET /api/consultation-services ───────────────────────────────────
         /// <summary>
         /// Returns all consultation services. Available to any authenticated user

@@ -41,6 +41,35 @@
     {
       "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\dtos\\auth\\mfachallengerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:dtos\\auth\\mfachallengerequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\controllers\\consultationservicescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:controllers\\consultationservicescontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|d:\\auca\\software engineering\\2026-2027\\sem 1\\.net\\final project\\clinicappointmentsystem\\data\\consultationservicerepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{910354B0-3624-3847-F7A8-33E96FF863D7}|ClinicAppointmentSystem.csproj|solutionrelative:data\\consultationservicerepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\services\\catalogService.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\LandingPage.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\public\\medi-queue-hero.svg||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\LandingPage.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\App.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\patient\\PatientBookAppointment.jsx||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -50,7 +79,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Bookmark",
@@ -74,15 +103,132 @@
             },
             {
               "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "PatientBookAppointment.jsx",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\patient\\PatientBookAppointment.jsx",
+              "RelativeDocumentMoniker": "..\\frontend\\src\\pages\\patient\\PatientBookAppointment.jsx",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\patient\\PatientBookAppointment.jsx",
+              "RelativeToolTip": "..\\frontend\\src\\pages\\patient\\PatientBookAppointment.jsx",
+              "ViewState": "AgIAAAsAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-12-06T22:21:21.139Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "medi-queue-hero.svg",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\public\\medi-queue-hero.svg",
+              "RelativeDocumentMoniker": "..\\frontend\\public\\medi-queue-hero.svg",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\public\\medi-queue-hero.svg",
+              "RelativeToolTip": "..\\frontend\\public\\medi-queue-hero.svg",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACsAAAAAAAAAAAAAAA==",
+              "Icon": "00000000-0000-0000-0000-000000000000.000000|iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAQKSURBVDhPrVRbTCNVGP5OOzO9TKEWSrGUttpdpV2ua7ioaDa7ullcdVe8rHFNjPFBY4hGY0wIJprw5ItmCdEXL/FRE4MQsw9LiCthIcFFxA3hFiEsLQUKpaW03XZmOuOZaQsY9W2/5J/zz3/55j///OfgrkJRFFJQD9DX13elrq7uXVWnfk2KugpZlpHJZJBKpYa6u7u7gsFgWHP8HyjhHE2Sc7ncf4okSfLMzIw8NTUl9/f3/xgIBGoKqRr0hfUAHR0dXW1tbXaZFiQJccjpWyDJbyBsfQ9x46oW81dIRHNLG0wmk4/juOr19fVbUQrV9w9CrvVl4m9s7VpIG\u002BxL6\u002BMolb6EaesrSOFhgNRAVtyQIhMIbgPeB1ths9kYs9l8vKyszD0/P39jnyJPSAj4hy7YPE\u002B/\u002BUmJ0/NkS4DlzlRegXXzGmZWmvBT4j0sGy6jvvE85O05JEUeN6ZXMT09jUQioafEgdHR0R/i8XiYUfmMdees3ovvfPhEc/VbL9Qvm5vljxBdTGM81YMl33MICiZMLG8iJa7iRUct/I3HUA0HBEGAxWLB7OysVpcKnfpwdLzd3haoePVS7WRpS/oDsjeTwTrpRbqiE2wK4EUJnvuqcHM7h7HY/SAlHtjt5XA6nbBardDr9QdToBF6nZbOZ/1z5Q3i52RnSoS54TvUP9yJSyedeKXBjuTGNmycAYQ3YSrKYiejpVFQkiOjpULb8omK\u002BOOPWL81JVeM\u002BEL8GKFfWYjSn/Qn0GDQucsxKGd0YDkWK9tZxPYFVJUaVS7a/8MZVcFUORnu9YZr1ezaMrmu\u002B1ThW84Sn0IrKATlSRWIdwTaMxFZSYKk2jS36skTFkmZ0ILnYmzlZ8Nk8g1lzn0u99vEor6p0kwUeiLUIJVQTSR0MF202ka3BQ4Lp9nydHnCIhglEX5p67Yrez13GmJKYXgTq2v32clJFw\u002BrkUEiI2JyNYa1WFrNhNtmhoXaDzkOyVQwmVCmPZYy/DK\u002ByZzwMHFvpc9FhjfSGF7agkK3yHAMcpZyxHJm7EZ28ZSOgKVShFb/kQp10h4xne/JXg5v7ny2OLcSvb2xrwh8CeicgBx/AFmXFxF6h0QiUfiMEp6pqwSnL/7lf0Pf8xocp\u002B6N\u002BW6OL4x5nayYjIv\u002BRFLmQ5E9RHfiuBPdBbu/h9p7GLx/\u002BhjKeNo/erK02mhlhOpra2sYHBz8mp6asJ7O62R4E2cC3NYpV2Rs1lndaD776GN\u002BB5tDjZVBaxWPC7UOPN9UBSOrTVl\u002Bn4VdE52OEgYxNDSkEeatR9Db2zumXl\u002BiKBZEkEUhL/SoFSR7sKoxIyMjstvtblHzC588BG3w7wMDA\u002B0FXRP1Ui02vmgrigpa2R902dVe7i6AvwHcTSP/8z9AyQAAAABJRU5ErkJggg==",
+              "WhenOpened": "2026-12-06T22:16:14.914Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "catalogService.js",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\services\\catalogService.js",
+              "RelativeDocumentMoniker": "..\\frontend\\src\\services\\catalogService.js",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\services\\catalogService.js",
+              "RelativeToolTip": "..\\frontend\\src\\services\\catalogService.js",
+              "ViewState": "AgIAAAQAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-12-06T22:13:54.68Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 0,
               "Title": "TotpService.cs",
               "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\TotpService.cs",
               "RelativeDocumentMoniker": "Services\\TotpService.cs",
               "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Services\\TotpService.cs",
               "RelativeToolTip": "Services\\TotpService.cs",
-              "ViewState": "AgIAACcAAAAAAAAAAAAkwCkAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAACgAAAAAAAAAAAAqwCkAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-05T21:59:59.174Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "index.html",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\index.html",
+              "RelativeDocumentMoniker": "..\\frontend\\index.html",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\index.html",
+              "RelativeToolTip": "..\\frontend\\index.html",
+              "ViewState": "AgIAAAoAAAAAAAAAAABBwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2026-12-06T22:21:21.861Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "ConsultationServiceRepository.cs",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Data\\ConsultationServiceRepository.cs",
+              "RelativeDocumentMoniker": "Data\\ConsultationServiceRepository.cs",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Data\\ConsultationServiceRepository.cs",
+              "RelativeToolTip": "Data\\ConsultationServiceRepository.cs",
+              "ViewState": "AgIAADMAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-06T22:13:44.778Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "App.jsx",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\App.jsx",
+              "RelativeDocumentMoniker": "..\\frontend\\src\\App.jsx",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\App.jsx",
+              "RelativeToolTip": "..\\frontend\\src\\App.jsx",
+              "ViewState": "AgIAAAEAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-12-06T22:21:20.807Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "LandingPage.css",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\LandingPage.css",
+              "RelativeDocumentMoniker": "..\\frontend\\src\\pages\\LandingPage.css",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\LandingPage.css",
+              "RelativeToolTip": "..\\frontend\\src\\pages\\LandingPage.css",
+              "ViewState": "AgIAABoAAAAAAAAAAABBwCQEAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-12-06T22:18:51.275Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "ConsultationServicesController.cs",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Controllers\\ConsultationServicesController.cs",
+              "RelativeDocumentMoniker": "Controllers\\ConsultationServicesController.cs",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\ClinicAppointmentSystem\\Controllers\\ConsultationServicesController.cs",
+              "RelativeToolTip": "Controllers\\ConsultationServicesController.cs",
+              "ViewState": "AgIAABcAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-06T22:13:24.513Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "LandingPage.jsx",
+              "DocumentMoniker": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\LandingPage.jsx",
+              "RelativeDocumentMoniker": "..\\frontend\\src\\pages\\LandingPage.jsx",
+              "ToolTip": "D:\\AUCA\\Software Engineering\\2026-2027\\SEM 1\\.Net\\Final Project\\frontend\\src\\pages\\LandingPage.jsx",
+              "RelativeToolTip": "..\\frontend\\src\\pages\\LandingPage.jsx",
+              "ViewState": "AgIAAEgAAAAAAAAAAIBJwJgBAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003663|",
+              "WhenOpened": "2026-12-06T22:15:49.599Z",
               "EditorCaption": ""
             },
             {
