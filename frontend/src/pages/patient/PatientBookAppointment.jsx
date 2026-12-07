@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import DashboardLayout from '../../components/shared/DashboardLayout'
 import LoadingSpinner from '../../components/shared/LoadingSpinner'
@@ -6,72 +6,159 @@ import Alert from '../../components/shared/Alert'
 import { patientService } from '../../services/patientService'
 import { catalogService } from '../../services/catalogService'
 
-// ───helpers ────────────────────────────────────────────────────────────
+const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-//  the currency shown next to prices. ORIGINAL showed "$" for every price,
-// but a Rwandan clinic charges in RWF. Change this one line if your team prefers another currency.
-const CURRENCY = 'RWF'
-
-//  shows nothing when the price is 0 (the database default), so a service
-// whose price was never set does not look like it is free.
-function formatPrice(price) {
-  const amount = Number(price)
-  return amount > 0 ? `${amount.toLocaleString()} ${CURRENCY}` : ''
+function timeToMinutes(hhmmss) {
+  const [h, m] = hhmmss.split(':').map(Number)
+  return h * 60 + m
 }
 
-// today's date in the patient's LOCAL time, as YYYY-MM-DD.
-// new Date().toISOString().split('T')[0] used UTC. In Kigali (UTC+2)
-// that is still "yesterday" between 00:00 and 02:00, so yesterday could be booked.
-function todayLocal() {
-  const d = new Date()
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().split('T')[0]
-}
+/** Null means "no restriction configured for this doctor". */
+function findAvailabilityError(availability, startAt, endAt) {
+  if (!availability) return null
 
-//"Cam Jones" → "CJ", for the doctor avatar.
-function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(word => word[0].toUpperCase())
-    .join('')
-}
+  const { schedules, unavailability } = availability
 
-// one row of the summary card (icon, small label, value).
-function SummaryRow({ icon, label, children }) {
-  return (
-    <div className="d-flex gap-3 mb-3">
-      <i className={`bi ${icon} text-primary fs-5`} aria-hidden="true" />
-      <div>
-        <div className="text-muted small">{label}</div>
-        <div className="fw-semibold">{children}</div>
-      </div>
-    </div>
+  if (schedules.length > 0) {
+    const daySchedules = schedules.filter((s) => s.dayOfWeek === startAt.getDay())
+    const startMinutes = startAt.getHours() * 60 + startAt.getMinutes()
+    const endMinutes   = endAt.getHours() * 60 + endAt.getMinutes()
+
+    const fits = daySchedules.some(
+      (s) => timeToMinutes(s.startTime) <= startMinutes && timeToMinutes(s.endTime) >= endMinutes
+    )
+    if (!fits) {
+      if (daySchedules.length === 0) {
+        return `Dr. is unavailable on ${dayNames[startAt.getDay()]}s. Please select another day.`
+      }
+      const windows = daySchedules
+        .map((s) => `${s.startTime.slice(0, 5)}–${s.endTime.slice(0, 5)}`)
+        .join(', ')
+      return `Available hours on ${dayNames[startAt.getDay()]}: ${windows}.`
+    }
+  }
+
+  const conflict = unavailability.find(
+    (u) => new Date(u.startAt) < endAt && new Date(u.endAt) > startAt
   )
+  if (conflict) {
+    return `Doctor is unavailable during this time${conflict.reason ? ` (${conflict.reason})` : ''}.`
+  }
+
+  return null
 }
 
-const NOT_CHOSEN = <span className="text-muted fw-normal">Not chosen yet</span>
+const bookingStyles = `
+  .micro-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+  }
+  .surface-box {
+    background: #ffffff;
+    border: 1px solid #eef0f4;
+    border-radius: 14px;
+  }
+  .btn-back-minimal {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid #eef0f4;
+    background: #ffffff;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .btn-back-minimal:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+  .minimal-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.4rem;
+  }
+  .minimal-input {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.9rem;
+    color: #0f172a;
+    background-color: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .minimal-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    outline: none;
+  }
+  .schedule-hint {
+    background-color: #f8fafc;
+    border: 1px solid #eef0f4;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.82rem;
+    color: #475569;
+  }
+  .slot-error-box {
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.83rem;
+  }
+  .summary-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn-confirm-minimal {
+    background-color: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.65rem 1.25rem;
+    transition: background-color 0.15s ease;
+  }
+  .btn-confirm-minimal:hover:not(:disabled) {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+  .btn-confirm-minimal:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+`
 
 export default function PatientBookAppointment() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const preselectedDoctorId = searchParams.get('doctorId')
 
-  const [doctors, setDoctors]   = useState([])
-  const [services, setServices] = useState([])
-  const [loading, setLoading]   = useState(true)
-  const [saving, setSaving]     = useState(false)
-  const [msg, setMsg]           = useState({ type: '', text: '' })
-  //  message shown when the doctors or services could not be loaded.
-  const [loadError, setLoadError] = useState('')
-  //  true once the booking succeeded. It blocks a second click during the 1.8 s redirect
-  // (ORIGINAL: `saving` went back to false right away, so the button could be pressed again).
-  const [booked, setBooked]     = useState(false)
-  // true when the patient asks to pick a different doctor from the pre-selected one.
-  const [changingDoctor, setChangingDoctor] = useState(false)
-  //  remembers the redirect timer so it can be cancelled.
-  const redirectTimer = useRef(null)
+  const [doctors, setDoctors]           = useState([])
+  const [services, setServices]         = useState([])
+  const [availability, setAvailability] = useState(null)
+  const [loading, setLoading]           = useState(true)
+  const [saving, setSaving]             = useState(false)
+  const [msg, setMsg]                   = useState({ type: '', text: '' })
+  const [slotError, setSlotError]       = useState('')
 
   const [form, setForm] = useState({
     doctorId:  preselectedDoctorId ?? '',
@@ -80,292 +167,365 @@ export default function PatientBookAppointment() {
     startTime: '',
   })
 
-  //  clean up the redirect timer if the patient leaves the page first.
-  useEffect(() => () => clearTimeout(redirectTimer.current), [])
-
-  // the request lived directly inside useEffect, with no catch.
-  //  moved into a function so the "Try again" button can call it, and
-  // a failure now shows a message instead of an empty form that looks broken.
-  function loadData() {
-    setLoading(true)
-    setLoadError('')
-    return Promise.all([
+  useEffect(() => {
+    Promise.all([
       patientService.findDoctors({}),
       catalogService.getConsultationServices(),
-    ]).then(([dRes, sRes]) => {
-      setDoctors(dRes.data)
-      //  setServices(sRes.data.filter(s => s.isActive))
-      // field at all. With the original line, a missing field hid EVERY service.
-      setServices(sRes.data.filter(s => s.isActive !== false))
-
-      // if the doctor in the URL is not in the list (for example a wrong id),
-      // clear it so the patient picks from the dropdown instead of seeing a blank field.
-      if (
-        preselectedDoctorId &&
-        !dRes.data.some(d => String(d.doctorId) === String(preselectedDoctorId))
-      ) {
-        setForm(prev => ({ ...prev, doctorId: '' }))
-      }
-    })
-      .catch(() => setLoadError('The booking form could not be loaded. Check your connection and try again.'))
+    ])
+      .then(([dRes, sRes]) => {
+        setDoctors(dRes.data)
+        setServices(sRes.data.filter((s) => s.isActive))
+      })
       .finally(() => setLoading(false))
-  }
+  }, [])
 
-  useEffect(() => { loadData() }, []) // eslint-disable-line
+  useEffect(() => {
+    if (!form.doctorId) {
+      setAvailability(null)
+      return
+    }
+    patientService
+      .getDoctorAvailability(form.doctorId)
+      .then((r) => setAvailability(r.data))
+  }, [form.doctorId])
+
+  // Re-validate selected slot whenever date, time, service, or availability changes
+  useEffect(() => {
+    setSlotError('')
+    if (!form.date || !form.startTime) return
+
+    const service = services.find((s) => s.consultationServiceId === Number(form.serviceId))
+    const durationMinutes = service?.durationMinutes ?? 30
+    const startAt = new Date(`${form.date}T${form.startTime}`)
+    const endAt   = new Date(startAt.getTime() + durationMinutes * 60000)
+
+    const error = findAvailabilityError(availability, startAt, endAt)
+    if (error) setSlotError(error)
+  }, [form.date, form.startTime, form.serviceId, availability, services])
 
   function handleChange(e) {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
-
-  // ─── values worked out from the form, used by the summary and validation ───
-  const selectedDoctor  = doctors.find(d => String(d.doctorId) === String(form.doctorId))
-  const selectedService = services.find(s => s.consultationServiceId === Number(form.serviceId))
-  const startAt = form.date && form.startTime ? new Date(`${form.date}T${form.startTime}`) : null
-  const startIsValid = Boolean(startAt) && !Number.isNaN(startAt.getTime())
-  const endAt = startIsValid && selectedService
-    ? new Date(startAt.getTime() + selectedService.durationMinutes * 60000)
-    : null
-  // The date picker already blocks past DAYS; this also catches an earlier time today.
-  const timeInPast = startIsValid && startAt < new Date()
-  const noServices = services.length === 0
-  // The Confirm button stays disabled until everything needed is filled in.
-  const canSubmit = Boolean(selectedDoctor && selectedService && startIsValid && !timeInPast) && !saving && !booked
-
-  const dateLabel = startIsValid
-    ? startAt.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-    : ''
-  const clock = { hour: '2-digit', minute: '2-digit' }
-  const timeLabel = startIsValid
-    ? `${startAt.toLocaleTimeString([], clock)}${endAt ? ` to ${endAt.toLocaleTimeString([], clock)}` : ''}`
-    : ''
 
   async function handleSubmit(e) {
     e.preventDefault()
+    const service = services.find((s) => s.consultationServiceId === Number(form.serviceId))
+    if (!service) {
+      setMsg({ type: 'danger', text: 'Please select a consultation service.' })
+      return
+    }
 
-    //  const service = services.find(s => s.consultationServiceId === Number(form.serviceId))
-    //           if (!service) { setMsg({ type: 'danger', text: 'Please select a service.' }); return }
-    //           const startAt = new Date(`${form.date}T${form.startTime}`)
-    //           const endAt   = new Date(startAt.getTime() + service.durationMinutes * 60000)
-    // protect against a form submitted with the Enter key.
-    if (!selectedDoctor)  { setMsg({ type: 'danger', text: 'Please select a doctor.' }); return }
-    if (!selectedService) { setMsg({ type: 'danger', text: 'Please select a service.' }); return }
-    if (!canSubmit) return
+    const startAt = new Date(`${form.date}T${form.startTime}`)
+    const endAt   = new Date(startAt.getTime() + service.durationMinutes * 60000)
+
+    const error = findAvailabilityError(availability, startAt, endAt)
+    if (error) {
+      setSlotError(error)
+      return
+    }
 
     setSaving(true)
+    setMsg({ type: '', text: '' })
     try {
       await patientService.bookAppointment({
         doctorId:  Number(form.doctorId),
         serviceId: Number(form.serviceId),
-        // times are sent in UTC. The database also stores UTC (SYSUTCDATETIME),
-        // so the backend should treat StartAt and EndAt as UTC too.
         startAt:   startAt.toISOString(),
         endAt:     endAt.toISOString(),
       })
-      setBooked(true) // NEW
-      setMsg({ type: 'success', text: 'Appointment booked! Redirecting…' })
-      //  setTimeout(() => navigate('/patient/appointments'), 1800)
-      redirectTimer.current = setTimeout(() => navigate('/patient/appointments'), 1800)
-    } catch (err) {
-      // text: err.response?.data?.error ?? 'Booking failed.'
-      // a different message when the server could not be reached at all,
-      // and a clearer fallback when the server answered without a message.
-      const data = err.response?.data
       setMsg({
-        type: 'danger',
-        text: err.response
-          ? (data?.error ?? data?.message ?? 'Booking failed. Please try again.')
-          : 'Could not reach the server. Check your connection and try again.',
+        type: 'success',
+        text: 'Appointment request sent! Pending doctor approval. Redirecting…',
       })
+      setTimeout(() => navigate('/patient/appointments'), 1800)
+    } catch (err) {
+      setMsg({ type: 'danger', text: err.response?.data?.error ?? 'Booking failed.' })
     } finally {
       setSaving(false)
     }
   }
 
-  if (loading) return <DashboardLayout><LoadingSpinner /></DashboardLayout>
+  if (loading) {
+    return (
+      <DashboardLayout>
+        <LoadingSpinner />
+      </DashboardLayout>
+    )
+  }
 
-  // Show the dropdown when no doctor is chosen yet, or when the patient clicked "Change doctor".
-  const showDoctorSelect = !selectedDoctor || changingDoctor
+  const selectedDoctor  = doctors.find((d) => String(d.doctorId) === String(form.doctorId))
+  const selectedService = services.find((s) => String(s.consultationServiceId) === String(form.serviceId))
+
+  const selectedDateObj = form.date ? new Date(`${form.date}T00:00`) : null
+  const selectedDaySchedules = (availability?.schedules ?? []).filter(
+    (s) => selectedDateObj && s.dayOfWeek === selectedDateObj.getDay()
+  )
+
+  const computedStart = form.date && form.startTime ? new Date(`${form.date}T${form.startTime}`) : null
+  const computedEnd   = computedStart
+    ? new Date(computedStart.getTime() + (selectedService?.durationMinutes ?? 30) * 60000)
+    : null
+
+  const doctorInitials = selectedDoctor?.fullName
+    ? selectedDoctor.fullName
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'DR'
 
   return (
     <DashboardLayout>
+      <style>{bookingStyles}</style>
+
+      {/* Header */}
       <div className="d-flex align-items-center gap-3 mb-4">
-        <button className="btn btn-outline-secondary btn-sm" onClick={() => navigate(-1)}>
-          <i className="bi bi-arrow-left me-1" />Back
+        <button
+          type="button"
+          className="btn-back-minimal"
+          title="Back"
+          onClick={() => navigate(-1)}
+        >
+          <i className="bi bi-arrow-left" />
         </button>
-        <h4 className="fw-bold mb-0">Book an Appointment</h4>
+        <div>
+          <div className="micro-label mb-1">New Consultation</div>
+          <h4 className="fw-bold text-dark mb-0" style={{ letterSpacing: '-0.02em' }}>
+            Book an Appointment
+          </h4>
+        </div>
       </div>
 
-      <Alert type={msg.type} message={msg.text} onClose={() => setMsg({ type: '', text: '' })} />
+      <Alert
+        type={msg.type}
+        message={msg.text}
+        onClose={() => setMsg({ type: '', text: '' })}
+      />
 
-      {/*  load error with a retry button. */}
-      {loadError && (
-        <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
-          <span>{loadError}</span>
-          <button className="btn btn-sm btn-outline-danger" onClick={loadData}>Try again</button>
-        </div>
-      )}
+      <div className="row g-4 align-items-start">
+        {/* LEFT COLUMN: Booking Form */}
+        <div className="col-lg-7">
+          <div className="surface-box overflow-hidden">
+            <div
+              className="px-4 py-3 border-bottom"
+              style={{ borderColor: '#eef0f4' }}
+            >
+              <span className="fw-semibold text-dark small">Consultation Details</span>
+            </div>
 
-      {/*  a single card with maxWidth 560, leaving the right side of the page empty. */}
-      {/*  two columns. The form is on the left, and a live summary on the right.
-          On small screens the summary moves below the form. */}
-      {!loadError && (
-        <div className="row g-4">
-          <div className="col-lg-7">
-            <div className="card border-0 shadow-sm">
-              <div className="card-body">
+            <form onSubmit={handleSubmit} className="p-4">
+              {/* Doctor */}
+              <div className="mb-3">
+                <label className="form-label minimal-label">Specialist</label>
+                <select
+                  name="doctorId"
+                  className="form-select minimal-input"
+                  value={form.doctorId}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Choose a doctor…</option>
+                  {doctors.map((d) => (
+                    <option key={d.doctorId} value={d.doctorId}>
+                      Dr. {d.fullName}
+                      {d.specializationName ? ` — ${d.specializationName}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                {/*  explains the empty service list instead of leaving an empty dropdown.
-                    Services are created by the admin; none exist until then. */}
-                {noServices && (
-                  <div className="alert alert-warning" role="alert">
-                    No consultation services are available yet, so appointments cannot be booked.
-                    Ask the clinic administrator to add at least one service.
-                  </div>
-                )}
+              {/* Service */}
+              <div className="mb-3">
+                <label className="form-label minimal-label">Service</label>
+                <select
+                  name="serviceId"
+                  className="form-select minimal-input"
+                  value={form.serviceId}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Choose a service…</option>
+                  {services.map((s) => (
+                    <option key={s.consultationServiceId} value={s.consultationServiceId}>
+                      {s.name} ({s.durationMinutes} min — ${Number(s.price).toFixed(2)})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-                <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
-                    {/* label linked to its field with htmlFor/id (clicking the label focuses the field,
-                        and screen readers announce it). Same for the other fields below. */}
-                    <label htmlFor="bk-doctor" className="form-label fw-semibold">Doctor</label>
+              {/* Date & Time */}
+              <div className="row g-3 mb-3">
+                <div className="col-sm-6">
+                  <label className="form-label minimal-label">Date</label>
+                  <input
+                    type="date"
+                    name="date"
+                    className="form-control minimal-input"
+                    value={form.date}
+                    onChange={handleChange}
+                    min={new Date().toISOString().split('T')[0]}
+                    required
+                  />
+                </div>
+                <div className="col-sm-6">
+                  <label className="form-label minimal-label">Start Time</label>
+                  <input
+                    type="time"
+                    name="startTime"
+                    className="form-control minimal-input"
+                    value={form.startTime}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+              </div>
 
-                    {showDoctorSelect ? (
-                      //  this dropdown was always shown with every doctor, even after the
-                      // patient had clicked "Book Appointment" on one specific doctor.
-                      //  it now appears only when no doctor is chosen, or after "Change doctor".
-                      <select id="bk-doctor" name="doctorId" className="form-select" value={form.doctorId}
-                        onChange={e => {
-                          handleChange(e)
-                          if (e.target.value) setChangingDoctor(false)
-                        }}
-                        required>
-                        <option value="">Select a doctor…</option>
-                        {doctors.map(d => (
-                          <option key={d.doctorId} value={d.doctorId}>
-                            Dr. {d.fullName}{d.specializationName ? ` — ${d.specializationName}` : ''}
-                          </option>
-                        ))}
-                      </select>
+              {/* Doctor's Working Hours Hint */}
+              {form.doctorId && selectedDateObj && (
+                <div className="schedule-hint mb-3 d-flex align-items-center gap-2">
+                  <i className="bi bi-clock text-primary" />
+                  <div>
+                    {selectedDaySchedules.length === 0 && availability?.schedules.length > 0 ? (
+                      <span>
+                        No working hours set for{' '}
+                        <strong className="text-dark">
+                          {dayNames[selectedDateObj.getDay()]}s
+                        </strong>
+                        .
+                      </span>
+                    ) : selectedDaySchedules.length > 0 ? (
+                      <span>
+                        {dayNames[selectedDateObj.getDay()]} hours:{' '}
+                        <strong className="text-dark">
+                          {selectedDaySchedules
+                            .map((s) => `${s.startTime.slice(0, 5)}–${s.endTime.slice(0, 5)}`)
+                            .join(', ')}
+                        </strong>
+                      </span>
                     ) : (
-                      //  the chosen doctor, shown as a card instead of a dropdown.
-                      <div id="bk-doctor" className="d-flex align-items-center gap-3 p-3 rounded border bg-light">
-                        <div
-                          className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0 fw-semibold"
-                          style={{ width: 48, height: 48 }}
-                          aria-hidden="true"
-                        >
-                          {getInitials(selectedDoctor.fullName)}
-                        </div>
-                        <div className="flex-grow-1">
-                          <div className="fw-semibold">Dr. {selectedDoctor.fullName}</div>
-                          <small className="text-muted">{selectedDoctor.specializationName ?? 'General'}</small>
-                        </div>
-                        <button type="button" className="btn btn-link btn-sm" onClick={() => setChangingDoctor(true)}>
-                          Change doctor
-                        </button>
-                      </div>
+                      <span>Flexible schedule on {dayNames[selectedDateObj.getDay()]}s.</span>
                     )}
                   </div>
+                </div>
+              )}
 
-                  <div className="mb-3">
-                    <label htmlFor="bk-service" className="form-label fw-semibold">Service</label>
-                    {/*  disabled with a clear label when there are no services. */}
-                    <select id="bk-service" name="serviceId" className="form-select" value={form.serviceId}
-                      onChange={handleChange} required disabled={noServices}>
-                      <option value="">{noServices ? 'No services available' : 'Select a service…'}</option>
-                      {services.map(s => (
-                        <option key={s.consultationServiceId} value={s.consultationServiceId}>
-                          {/*  {s.name} ({s.durationMinutes} min — ${Number(s.price).toFixed(2)}) */}
-                          {/*  RWF instead of "$", and no price when it was never set. */}
-                          {s.name} ({s.durationMinutes} min{formatPrice(s.price) ? `, ${formatPrice(s.price)}` : ''})
-                        </option>
-                      ))}
-                    </select>
-                    {/* the service description, when the admin wrote one. */}
-                    {selectedService?.description && (
-                      <div className="form-text">{selectedService.description}</div>
-                    )}
-                  </div>
+              {/* Inline Slot Conflict Warning */}
+              {slotError && (
+                <div className="slot-error-box mb-3 d-flex align-items-start gap-2">
+                  <i className="bi bi-exclamation-circle mt-1 flex-shrink-0" />
+                  <span>{slotError}</span>
+                </div>
+              )}
 
-                  <div className="row g-3 mb-4">
-                    <div className="col">
-                      <label htmlFor="bk-date" className="form-label fw-semibold">Date</label>
-                      {/* min={new Date().toISOString().split('T')[0]} (UTC date, see todayLocal above) */}
-                      <input id="bk-date" type="date" name="date" className="form-control"
-                        value={form.date} onChange={handleChange}
-                        min={todayLocal()} required />
-                    </div>
-                    <div className="col">
-                      <label htmlFor="bk-time" className="form-label fw-semibold">Time</label>
-                      {/* step={900} makes the time picker move in 15-minute steps, and
-                          is-invalid highlights a time that has already passed today.
-                          step is only a hint: the doctor's real working hours must still be checked by the API. */}
-                      <input id="bk-time" type="time" name="startTime"
-                        className={`form-control${timeInPast ? ' is-invalid' : ''}`}
-                        step={900}
-                        value={form.startTime} onChange={handleChange} required />
-                      {timeInPast && (
-                        <div className="invalid-feedback">That time has already passed. Choose a later time.</div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/*  disabled={saving} only, so an empty form could be submitted
-                      (the browser still blocked it, but with a plain pop-up). */}
-                  {/* disabled until the form is complete, valid and not already booked. */}
-                  <button type="submit" className="btn btn-primary w-100" disabled={!canSubmit || noServices}>
-                    {saving ? <span className="spinner-border spinner-border-sm me-2" /> : null}
-                    Confirm Booking
-                  </button>
-                </form>
+              {/* Footer Actions */}
+              <div
+                className="d-flex align-items-center justify-content-end gap-2 pt-3 mt-2"
+                style={{ borderTop: '1px solid #f1f5f9' }}
+              >
+                <button
+                  type="button"
+                  className="btn btn-light btn-sm px-3 py-2 rounded-3 border text-muted fw-medium"
+                  onClick={() => navigate(-1)}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-confirm-minimal"
+                  disabled={saving || !!slotError}
+                >
+                  {saving && <span className="spinner-border spinner-border-sm me-2" />}
+                  Confirm Booking
+                </button>
               </div>
-            </div>
-          </div>
-
-          {/*  live summary. It fills in as the patient completes the form, so they can
-              check everything before confirming. */}
-          <div className="col-lg-5">
-            <div className="card border-0 shadow-sm position-sticky" style={{ top: 16 }}>
-              <div className="card-body">
-                <h6 className="fw-bold mb-3">Appointment summary</h6>
-
-                <SummaryRow icon="bi-person-badge" label="Doctor">
-                  {selectedDoctor ? (
-                    <>
-                      Dr. {selectedDoctor.fullName}
-                      <div className="text-muted small fw-normal">{selectedDoctor.specializationName ?? 'General'}</div>
-                    </>
-                  ) : NOT_CHOSEN}
-                </SummaryRow>
-
-                <SummaryRow icon="bi-clipboard2-pulse" label="Service">
-                  {selectedService ? (
-                    <>
-                      {selectedService.name}
-                      <div className="text-muted small fw-normal">
-                        {selectedService.durationMinutes} min
-                        {formatPrice(selectedService.price) ? `, ${formatPrice(selectedService.price)}` : ''}
-                      </div>
-                    </>
-                  ) : NOT_CHOSEN}
-                </SummaryRow>
-
-                <SummaryRow icon="bi-calendar3" label="Date">
-                  {dateLabel || NOT_CHOSEN}
-                </SummaryRow>
-
-                <SummaryRow icon="bi-clock" label="Time">
-                  {timeLabel || NOT_CHOSEN}
-                </SummaryRow>
-
-                <p className="text-muted small mb-0">
-                  You can reschedule or cancel this appointment later from the Appointments page.
-                </p>
-              </div>
-            </div>
+            </form>
           </div>
         </div>
-      )}
+
+        {/* RIGHT COLUMN: Live Booking Summary */}
+        <div className="col-lg-5">
+          <div className="surface-box p-4">
+            <div className="micro-label mb-3">Booking Summary</div>
+
+            {selectedDoctor ? (
+              <div className="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom" style={{ borderColor: '#f1f5f9' }}>
+                <div className="summary-avatar">{doctorInitials}</div>
+                <div className="overflow-hidden">
+                  <div className="fw-bold text-dark text-truncate">
+                    Dr. {selectedDoctor.fullName}
+                  </div>
+                  <div className="text-muted small text-truncate">
+                    {selectedDoctor.specializationName ?? 'General Practice'}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="pb-3 mb-3 border-bottom text-muted small" style={{ borderColor: '#f1f5f9' }}>
+                Select a doctor to preview details
+              </div>
+            )}
+
+            <div className="d-flex flex-column gap-2 small">
+              <div className="d-flex justify-content-between">
+                <span className="text-muted">Service</span>
+                <span className="fw-medium text-dark text-end">
+                  {selectedService ? selectedService.name : '—'}
+                </span>
+              </div>
+
+              <div className="d-flex justify-content-between">
+                <span className="text-muted">Duration</span>
+                <span className="fw-medium text-dark">
+                  {selectedService ? `${selectedService.durationMinutes} mins` : '—'}
+                </span>
+              </div>
+
+              <div className="d-flex justify-content-between">
+                <span className="text-muted">Date</span>
+                <span className="fw-medium text-dark">
+                  {selectedDateObj
+                    ? selectedDateObj.toLocaleDateString([], {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })
+                    : '—'}
+                </span>
+              </div>
+
+              <div className="d-flex justify-content-between">
+                <span className="text-muted">Time Window</span>
+                <span className="fw-medium text-dark">
+                  {computedStart && computedEnd
+                    ? `${computedStart.toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })} – ${computedEnd.toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}`
+                    : '—'}
+                </span>
+              </div>
+            </div>
+
+            {selectedService && (
+              <div
+                className="d-flex align-items-center justify-content-between pt-3 mt-3"
+                style={{ borderTop: '1px solid #f1f5f9' }}
+              >
+                <span className="text-muted small fw-medium">Estimated Fee</span>
+                <span className="fs-5 fw-bold text-dark">
+                  ${Number(selectedService.price).toFixed(2)}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </DashboardLayout>
   )
 }
