@@ -5,105 +5,168 @@ import { authService } from '../../services/authService'
 import { dashboardPathForRole } from '../../services/authRoutes'
 import Alert from '../../components/shared/Alert'
 
-const mfaStyles = `
-  .minimal-auth-page {
+const splitMfaStyles = `
+  .split-auth-shell {
     min-height: 100vh;
-    background-color: #f8fafc;
+    background-color: #ffffff;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2.5rem 1rem;
+    flex-direction: column;
   }
-  .minimal-auth-card {
+  @media (min-width: 992px) {
+    .split-auth-shell {
+      flex-direction: row;
+    }
+  }
+
+  /* Left Brand Hero Panel */
+  .split-hero-pane {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 48%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 3rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  @media (min-width: 992px) {
+    .split-hero-pane {
+      width: 50%;
+      padding: 4.5rem 5rem;
+    }
+  }
+  .hero-arc-svg {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    max-width: 440px;
-    background: #ffffff;
-    border: 1px solid #eef0f4;
-    border-radius: 18px;
-    padding: 2.25rem;
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.03);
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.22;
   }
-  .brand-badge {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background-color: #eff6ff;
-    color: #2563eb;
+  .hero-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.55rem;
+    color: #ffffff;
   }
-  .micro-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+  .hero-title {
+    font-size: clamp(2.15rem, 3.6vw, 3.15rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .hero-subtitle {
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 410px;
+  }
+
+  /* Right Form Panel */
+  .split-form-pane {
+    flex: 1;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+  }
+  @media (min-width: 992px) {
+    .split-form-pane {
+      width: 50%;
+      padding: 4rem 4.5rem;
+    }
+  }
+  .split-form-inner {
+    width: 100%;
+    max-width: 390px;
+  }
+  .brand-wordmark {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+
+  /* Clean Underline Inputs matching Login, Register, Forgot & Reset */
+  .underline-field-wrap {
+    position: relative;
+  }
+  .underline-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1.5px solid #e2e8f0;
+    border-radius: 0;
+    padding: 0.75rem 0.15rem;
+    color: #0f172a;
+    background-color: transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .underline-input::placeholder {
     color: #94a3b8;
   }
-  .minimal-label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #334155;
-    margin-bottom: 0.4rem;
-  }
-  .minimal-input {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 0.65rem 0.9rem;
-    font-size: 0.95rem;
-    color: #0f172a;
-    background-color: #ffffff;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .minimal-input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  .underline-input:focus {
     outline: none;
+    border-bottom-color: #0f172a;
+    background-color: #f8fafc;
   }
-  .otp-verify-input {
+  .otp-underline {
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.3em;
-    font-weight: 600;
-    font-size: 1.2rem;
+    letter-spacing: 0.35em;
+    font-weight: 700;
+    font-size: 1.35rem;
     text-align: center;
   }
-  .recovery-verify-input {
+  .otp-underline::placeholder {
+    letter-spacing: 0.35em;
+    font-weight: 400;
+  }
+  .recovery-underline {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    letter-spacing: 0.06em;
-    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    font-size: 1rem;
     text-align: center;
   }
-  .btn-submit-minimal {
+
+  /* Primary Dark CTA */
+  .btn-split-primary {
     background-color: #0f172a;
     color: #ffffff;
     border: none;
-    border-radius: 10px;
+    border-radius: 9px;
     font-size: 0.9rem;
-    font-weight: 500;
-    padding: 0.7rem 1.25rem;
+    font-weight: 600;
+    padding: 0.78rem 1.25rem;
     transition: background-color 0.15s ease;
   }
-  .btn-submit-minimal:hover:not(:disabled) {
+  .btn-split-primary:hover:not(:disabled) {
     background-color: #2563eb;
     color: #ffffff;
   }
-  .btn-submit-minimal:disabled {
+  .btn-split-primary:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
-  .btn-mode-toggle {
-    background-color: #f8fafc;
-    color: #475569;
-    border: 1px solid #eef0f4;
-    border-radius: 10px;
-    font-size: 0.83rem;
+
+  /* Secondary Mode Toggle */
+  .btn-split-outline {
+    background-color: #ffffff;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 0.85rem;
     font-weight: 500;
-    padding: 0.55rem 1rem;
+    padding: 0.65rem 1rem;
     transition: all 0.15s ease;
   }
-  .btn-mode-toggle:hover {
-    background-color: #f1f5f9;
+  .btn-split-outline:hover {
+    background-color: #f8fafc;
     border-color: #cbd5e1;
     color: #0f172a;
   }
@@ -158,105 +221,167 @@ export default function MfaVerification() {
   }
 
   return (
-    <main className="minimal-auth-page">
-      <style>{mfaStyles}</style>
+    <main className="split-auth-shell">
+      <style>{splitMfaStyles}</style>
 
-      <section className="minimal-auth-card" aria-labelledby="mfa-title">
-        {/* Header */}
-        <div className="text-center mb-4">
-          <div className="brand-badge mb-3" aria-hidden="true">
+      {/* LEFT HERO PANEL */}
+      <section className="split-hero-pane" aria-hidden="true">
+        <svg
+          className="hero-arc-svg"
+          viewBox="0 0 600 800"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M-60 680 C 140 520, 260 280, 420 -40 L 640 120 L 640 840 Z"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M20 760 C 200 580, 320 340, 490 20 L 660 180 L 660 860 Z"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M110 830 C 270 640, 390 410, 560 90 L 680 240 L 680 880 Z"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+        </svg>
+
+        <div className="position-relative z-1 my-auto py-4">
+          <div className="hero-mark mb-4">
             <i className={`bi ${useRecoveryCode ? 'bi-key' : 'bi-shield-lock'}`} />
           </div>
-          <div className="micro-label mb-1">Secure Sign In</div>
-          <h1
-            className="h4 fw-bold text-dark mb-1"
-            id="mfa-title"
-            style={{ letterSpacing: '-0.02em' }}
-          >
-            Verify your identity
+
+          <h1 className="hero-title mb-4">
+            Two-Step
+            <br />
+            Verification <span role="img" aria-label="lock">🛡️</span>
           </h1>
-          <p className="text-muted small mb-0">
-            {useRecoveryCode
-              ? 'Enter one of your single-use backup recovery codes.'
-              : 'Enter the 6-digit code from your authenticator app.'}
+
+          <p className="hero-subtitle mb-0">
+            Confirm your identity to keep patient records, consultations, and
+            clinic operations protected.
           </p>
         </div>
 
-        {/* Missing Session Warning */}
-        {!challengeToken && (
-          <div
-            className="p-3 rounded-3 mb-3 small text-warning-emphasis d-flex align-items-center gap-2"
-            style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a' }}
-          >
-            <i className="bi bi-exclamation-triangle-fill text-warning" />
-            <span>Your verification session expired. Please sign in again.</span>
-          </div>
-        )}
+        <div className="position-relative z-1 small" style={{ color: 'rgba(255,255,255,0.68)' }}>
+          © {new Date().getFullYear()} MediQueue Clinic. All rights reserved.
+        </div>
+      </section>
 
-        <Alert message={error} onClose={() => setError('')} />
-
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label minimal-label" htmlFor="mfa-value">
-              {useRecoveryCode ? 'Recovery code' : 'Authenticator code'}
-            </label>
-            <input
-              autoComplete="one-time-code"
-              autoFocus
-              className={`form-control minimal-input ${
-                useRecoveryCode ? 'recovery-verify-input' : 'otp-verify-input'
-              }`}
-              id="mfa-value"
-              inputMode={useRecoveryCode ? 'text' : 'numeric'}
-              maxLength={useRecoveryCode ? 39 : 6}
-              placeholder={useRecoveryCode ? 'XXXX-XXXX' : '000000'}
-              onChange={(event) => setValue(event.target.value)}
-              pattern={useRecoveryCode ? undefined : '[0-9]{6}'}
-              required
-              value={value}
-            />
+      {/* RIGHT FORM PANEL */}
+      <section className="split-form-pane" aria-labelledby="mfa-title">
+        <div className="split-form-inner">
+          {/* Top Brand Wordmark */}
+          <div className="d-flex align-items-center gap-2 mb-5">
+            <span
+              className="d-inline-flex align-items-center justify-content-center rounded-2"
+              style={{
+                width: 28,
+                height: 28,
+                backgroundColor: '#eff6ff',
+                color: '#2563eb',
+                fontSize: '0.9rem',
+              }}
+            >
+              <i className="bi bi-hospital" />
+            </span>
+            <span className="brand-wordmark">MediQueue</span>
           </div>
+
+          {/* Heading & Mode Description */}
+          <div className="mb-4">
+            <h2
+              className="h3 fw-bold text-dark mb-2"
+              id="mfa-title"
+              style={{ letterSpacing: '-0.02em' }}
+            >
+              Verify your identity
+            </h2>
+            <p className="text-muted small mb-0" style={{ lineHeight: 1.55 }}>
+              {useRecoveryCode
+                ? 'Enter one of your unused single-use backup recovery codes.'
+                : 'Enter the 6-digit verification code from your authenticator app.'}
+            </p>
+          </div>
+
+          {/* Expired Session Notice */}
+          {!challengeToken && (
+            <div
+              className="p-3 rounded-3 mb-3 small text-warning-emphasis d-flex align-items-center gap-2"
+              style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a' }}
+            >
+              <i className="bi bi-exclamation-triangle-fill text-warning" />
+              <span>Your verification session expired. Please sign in again.</span>
+            </div>
+          )}
+
+          <Alert message={error} onClose={() => setError('')} />
+
+          <form onSubmit={handleSubmit}>
+            <div className="underline-field-wrap mb-4">
+              <label className="visually-hidden" htmlFor="mfa-value">
+                {useRecoveryCode ? 'Recovery code' : 'Authenticator code'}
+              </label>
+              <input
+                autoComplete="one-time-code"
+                autoFocus
+                className={`underline-input ${
+                  useRecoveryCode ? 'recovery-underline' : 'otp-underline'
+                }`}
+                id="mfa-value"
+                inputMode={useRecoveryCode ? 'text' : 'numeric'}
+                maxLength={useRecoveryCode ? 39 : 6}
+                placeholder={useRecoveryCode ? 'XXXX-XXXX' : '000000'}
+                onChange={(event) => setValue(event.target.value)}
+                pattern={useRecoveryCode ? undefined : '[0-9]{6}'}
+                required
+                value={value}
+              />
+            </div>
+
+            <button
+              className="btn-split-primary w-100 mt-2"
+              disabled={loading || !challengeToken}
+              type="submit"
+            >
+              {loading ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" />
+                  Verifying…
+                </>
+              ) : (
+                'Verify and Sign In'
+              )}
+            </button>
+          </form>
 
           <button
-            className="btn-submit-minimal w-100 mt-2"
-            disabled={loading || !challengeToken}
-            type="submit"
+            className="btn-split-outline w-100 mt-3"
+            onClick={toggleMode}
+            type="button"
           >
-            {loading ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" />
-                Verifying…
-              </>
-            ) : (
-              'Verify and sign in'
-            )}
+            <i
+              className={`bi ${
+                useRecoveryCode ? 'bi-phone' : 'bi-key'
+              } me-2 text-muted`}
+            />
+            {useRecoveryCode
+              ? 'Use authenticator app code instead'
+              : 'Use a backup recovery code'}
           </button>
-        </form>
 
-        <button
-          className="btn-mode-toggle w-100 mt-3"
-          onClick={toggleMode}
-          type="button"
-        >
-          <i
-            className={`bi ${
-              useRecoveryCode ? 'bi-phone' : 'bi-key'
-            } me-2 text-muted`}
-          />
-          {useRecoveryCode
-            ? 'Use authenticator app code instead'
-            : 'Use a backup recovery code'}
-        </button>
-
-        <p
-          className="text-center text-muted small pt-3 mt-4 mb-0"
-          style={{ borderTop: '1px solid #f1f5f9' }}
-        >
-          <Link to="/login" className="text-primary fw-semibold text-decoration-none">
-            <i className="bi bi-arrow-left me-1" />
-            Return to sign in
-          </Link>
-        </p>
+          <p className="text-center text-muted small mt-4 mb-0">
+            <Link
+              to="/login"
+              className="text-dark fw-semibold text-decoration-underline"
+            >
+              Return to sign in
+            </Link>
+          </p>
+        </div>
       </section>
     </main>
   )

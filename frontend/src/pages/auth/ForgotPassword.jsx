@@ -3,77 +3,137 @@ import { Link } from 'react-router-dom'
 import Alert from '../../components/shared/Alert'
 import { authService } from '../../services/authService'
 
-const forgotPasswordStyles = `
-  .minimal-auth-page {
+const splitForgotStyles = `
+  .split-auth-shell {
     min-height: 100vh;
-    background-color: #f8fafc;
+    background-color: #ffffff;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2.5rem 1rem;
+    flex-direction: column;
   }
-  .minimal-auth-card {
+  @media (min-width: 992px) {
+    .split-auth-shell {
+      flex-direction: row;
+    }
+  }
+
+  /* Left Brand Hero Panel */
+  .split-hero-pane {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 48%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 3rem 2.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  @media (min-width: 992px) {
+    .split-hero-pane {
+      width: 50%;
+      padding: 4.5rem 5rem;
+    }
+  }
+  .hero-arc-svg {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    max-width: 440px;
-    background: #ffffff;
-    border: 1px solid #eef0f4;
-    border-radius: 18px;
-    padding: 2.25rem;
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.03);
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.22;
   }
-  .brand-badge {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background-color: #eff6ff;
-    color: #2563eb;
+  .hero-mark {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.55rem;
+    color: #ffffff;
   }
-  .micro-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+  .hero-title {
+    font-size: clamp(2.15rem, 3.6vw, 3.15rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .hero-subtitle {
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 410px;
+  }
+
+  /* Right Form Panel */
+  .split-form-pane {
+    flex: 1;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+  }
+  @media (min-width: 992px) {
+    .split-form-pane {
+      width: 50%;
+      padding: 4rem 4.5rem;
+    }
+  }
+  .split-form-inner {
+    width: 100%;
+    max-width: 390px;
+  }
+  .brand-wordmark {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+
+  /* Clean Underline Inputs matching Login, Register & ResetPassword */
+  .underline-field-wrap {
+    position: relative;
+  }
+  .underline-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1.5px solid #e2e8f0;
+    border-radius: 0;
+    padding: 0.7rem 0.15rem;
+    font-size: 0.95rem;
+    color: #0f172a;
+    background-color: transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease, padding 0.15s ease;
+  }
+  .underline-input::placeholder {
     color: #94a3b8;
   }
-  .minimal-label {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #334155;
-    margin-bottom: 0.4rem;
-  }
-  .minimal-input {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 0.6rem 0.85rem;
-    font-size: 0.9rem;
-    color: #0f172a;
-    background-color: #ffffff;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-  .minimal-input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  .underline-input:focus {
     outline: none;
+    border-bottom-color: #0f172a;
+    background-color: #f8fafc;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
-  .btn-submit-minimal {
+
+  /* Primary Dark CTA */
+  .btn-split-primary {
     background-color: #0f172a;
     color: #ffffff;
     border: none;
-    border-radius: 10px;
+    border-radius: 9px;
     font-size: 0.9rem;
-    font-weight: 500;
-    padding: 0.7rem 1.25rem;
+    font-weight: 600;
+    padding: 0.78rem 1.25rem;
     transition: background-color 0.15s ease;
   }
-  .btn-submit-minimal:hover:not(:disabled) {
+  .btn-split-primary:hover:not(:disabled) {
     background-color: #2563eb;
     color: #ffffff;
   }
-  .btn-submit-minimal:disabled {
+  .btn-split-primary:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
@@ -106,76 +166,141 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main className="minimal-auth-page">
-      <style>{forgotPasswordStyles}</style>
+    <main className="split-auth-shell">
+      <style>{splitForgotStyles}</style>
 
-      <section className="minimal-auth-card" aria-labelledby="forgot-title">
-        {/* Brand & Heading */}
-        <div className="text-center mb-4">
-          <div className="brand-badge mb-3" aria-hidden="true">
+      {/* LEFT HERO PANEL */}
+      <section className="split-hero-pane" aria-hidden="true">
+        <svg
+          className="hero-arc-svg"
+          viewBox="0 0 600 800"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M-60 680 C 140 520, 260 280, 420 -40 L 640 120 L 640 840 Z"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M20 760 C 200 580, 320 340, 490 20 L 660 180 L 660 860 Z"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M110 830 C 270 640, 390 410, 560 90 L 680 240 L 680 880 Z"
+            stroke="#ffffff"
+            strokeWidth="1.5"
+          />
+        </svg>
+
+        <div className="position-relative z-1 my-auto py-4">
+          <div className="hero-mark mb-4">
             <i className="bi bi-envelope-lock" />
           </div>
-          <div className="micro-label mb-1">Account Recovery</div>
-          <h1
-            className="h4 fw-bold text-dark mb-1"
-            id="forgot-title"
-            style={{ letterSpacing: '-0.02em' }}
-          >
-            Reset your password
+
+          <h1 className="hero-title mb-4">
+            Forgot
+            <br />
+            Password?
           </h1>
-          <p className="text-muted small mb-0">
-            Enter your MediQueue email address and we’ll send a time-limited reset link if an
-            account exists.
+
+          <p className="hero-subtitle mb-0">
+            No worries—enter your registered MediQueue email and we&apos;ll send
+            a secure link to get you back into your workspace.
           </p>
         </div>
 
-        <Alert message={error} onClose={() => setError('')} />
-        <Alert type="success" message={message} onClose={() => setMessage('')} />
+        <div className="position-relative z-1 small" style={{ color: 'rgba(255,255,255,0.68)' }}>
+          © {new Date().getFullYear()} MediQueue Clinic. All rights reserved.
+        </div>
+      </section>
 
-        <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label minimal-label" htmlFor="reset-email">
-              Email address
-            </label>
-            <input
-              autoComplete="email"
-              autoFocus
-              className="form-control minimal-input"
-              id="reset-email"
-              maxLength={512}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              required
-              type="email"
-              value={email}
-            />
+      {/* RIGHT FORM PANEL */}
+      <section className="split-form-pane" aria-labelledby="forgot-title">
+        <div className="split-form-inner">
+          {/* Top Brand Wordmark */}
+          <div className="d-flex align-items-center gap-2 mb-5">
+            <span
+              className="d-inline-flex align-items-center justify-content-center rounded-2"
+              style={{
+                width: 28,
+                height: 28,
+                backgroundColor: '#eff6ff',
+                color: '#2563eb',
+                fontSize: '0.9rem',
+              }}
+            >
+              <i className="bi bi-hospital" />
+            </span>
+            <span className="brand-wordmark">MediQueue</span>
           </div>
 
-          <button
-            className="btn-submit-minimal w-100 mt-2"
-            disabled={loading}
-            type="submit"
-          >
-            {loading ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" />
-                Sending instructions…
-              </>
-            ) : (
-              'Send reset instructions'
-            )}
-          </button>
-        </form>
+          {/* Heading & Instructions */}
+          <div className="mb-4">
+            <h2
+              className="h3 fw-bold text-dark mb-2"
+              id="forgot-title"
+              style={{ letterSpacing: '-0.02em' }}
+            >
+              Reset your password
+            </h2>
+            <p className="text-muted small mb-0" style={{ lineHeight: 1.55 }}>
+              Enter the email address associated with your MediQueue account. If
+              it is registered, we&apos;ll send a time-limited reset link.
+            </p>
+          </div>
 
-        <p
-          className="text-center text-muted small pt-3 mt-4 mb-0"
-          style={{ borderTop: '1px solid #f1f5f9' }}
-        >
-          <Link to="/login" className="text-primary fw-semibold text-decoration-none">
-            <i className="bi bi-arrow-left me-1" />
-            Return to sign in
-          </Link>
-        </p>
+          <Alert message={error} onClose={() => setError('')} />
+          <Alert type="success" message={message} onClose={() => setMessage('')} />
+
+          <form onSubmit={handleSubmit}>
+            {/* Email Input */}
+            <div className="underline-field-wrap mb-4">
+              <label className="visually-hidden" htmlFor="reset-email">
+                Email address
+              </label>
+              <input
+                autoComplete="email"
+                autoFocus
+                className="underline-input"
+                id="reset-email"
+                maxLength={512}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                required
+                type="email"
+                value={email}
+              />
+            </div>
+
+            <button
+              className="btn-split-primary w-100 mt-2"
+              disabled={loading}
+              type="submit"
+            >
+              {loading ? (
+                <>
+                  <span className="spinner-border spinner-border-sm me-2" />
+                  Sending instructions…
+                </>
+              ) : (
+                'Send Reset Instructions'
+              )}
+            </button>
+          </form>
+
+          {/* Footer Link */}
+          <p className="text-center text-muted small mt-4 mb-0">
+            Remembered your password?{' '}
+            <Link
+              to="/login"
+              className="text-dark fw-semibold text-decoration-underline"
+            >
+              Return to sign in
+            </Link>
+          </p>
+        </div>
       </section>
     </main>
   )
