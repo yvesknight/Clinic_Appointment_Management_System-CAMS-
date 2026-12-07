@@ -39,7 +39,7 @@ namespace ClinicAppointmentSystem.Data
                        AND StartAt >= @DayStart AND StartAt < @WeekEnd) AS WeekAppointments,
                     (SELECT COUNT(*) FROM Appointments
                      WHERE DoctorId = @DoctorId
-                       AND Status NOT IN ('Completed', 'Cancelled')) AS PendingConfirmations
+                       AND Status = 'Pending') AS PendingConfirmations
                 """;
 
             const string appointmentsSql = """
